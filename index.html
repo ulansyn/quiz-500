@@ -1,0 +1,3479 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PhysioPrep — Интенсивная подготовка к экзамену</title>
+  <!-- Google Fonts: Inter и Outfit -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  
+  <style>
+    /* ==========================================
+       1. ДИЗАЙН-СИСТЕМА И ТЕМЫ (CSS VARIABLES)
+       ========================================== */
+    :root {
+      /* Светлая тема */
+      --bg-color: #f2f2f7;
+      --card-bg: #ffffff;
+      --text-color: #1c1c1e;
+      --text-secondary: #8e8e93;
+      --text-tertiary: #c7c7cc;
+      --border-color: #e5e5ea;
+      
+      --primary: #007aff;
+      --primary-bg: rgba(0, 122, 255, 0.1);
+      --success: #34c759;
+      --success-bg: rgba(52, 199, 89, 0.12);
+      --danger: #ff3b30;
+      --danger-bg: rgba(255, 59, 48, 0.12);
+      --warning: #ff9500;
+      --warning-bg: rgba(255, 149, 0, 0.12);
+      --purple: #5856d6;
+      --purple-bg: rgba(88, 86, 214, 0.1);
+      
+      --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.04);
+      --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.06);
+      --shadow-lg: 0 16px 40px rgba(0, 0, 0, 0.08);
+      
+      --transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+      --border-radius-sm: 8px;
+      --border-radius-md: 16px;
+      --border-radius-lg: 24px;
+      
+      --safe-area-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    [data-theme="dark"] {
+      /* Темная тема (Apple True Black) */
+      --bg-color: #000000;
+      --card-bg: #1c1c1e;
+      --text-color: #ffffff;
+      --text-secondary: #8e8e93;
+      --text-tertiary: #3a3a3c;
+      --border-color: #2c2c2e;
+      
+      --primary: #0a84ff;
+      --primary-bg: rgba(10, 132, 255, 0.15);
+      --success: #30d158;
+      --success-bg: rgba(48, 209, 88, 0.15);
+      --danger: #ff453a;
+      --danger-bg: rgba(255, 69, 58, 0.15);
+      --warning: #ff9f0a;
+      --warning-bg: rgba(255, 159, 10, 0.15);
+      --purple: #bf5af2;
+      --purple-bg: rgba(191, 90, 242, 0.15);
+      
+      --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.2);
+      --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.3);
+      --shadow-lg: 0 16px 40px rgba(0, 0, 0, 0.4);
+    }
+
+    /* ==========================================
+       2. ГЛОБАЛЬНЫЕ СТИЛИ
+       ========================================== */
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background-color: var(--bg-color);
+      color: var(--text-color);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      line-height: 1.5;
+      display: flex;
+      justify-content: center;
+      min-height: 100vh;
+      overflow-x: hidden;
+      transition: background-color 0.3s ease, color 0.3s ease;
+    }
+
+    /* Адаптивный мобильный контейнер */
+    .app-container {
+      width: 100%;
+      max-width: 600px;
+      background: var(--bg-color);
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      padding-bottom: 110px; /* Место для плавающего таб-бара */
+      min-height: 100vh;
+      box-shadow: var(--shadow-lg);
+    }
+
+    /* ==========================================
+       3. ШАПКА ПРИЛОЖЕНИЯ (HEADER)
+       ========================================== */
+    .app-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 16px 20px 8px 20px;
+      position: sticky;
+      top: 0;
+      background: rgba(242, 242, 247, 0.85);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      z-index: 90;
+      transition: background 0.3s ease;
+    }
+
+    [data-theme="dark"] .app-header {
+      background: rgba(0, 0, 0, 0.85);
+    }
+
+    .brand {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .brand-title {
+      font-family: 'Outfit', sans-serif;
+      font-size: 1.4rem;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+      background: linear-gradient(135deg, var(--primary), var(--purple));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .brand-subtitle {
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .streak-badge {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      background: var(--card-bg);
+      border: 1px solid var(--border-color);
+      padding: 6px 12px;
+      border-radius: 20px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      box-shadow: var(--shadow-sm);
+      animation: pulse-streak 2s infinite alternate;
+    }
+
+    @keyframes pulse-streak {
+      0% { transform: scale(1); }
+      100% { transform: scale(1.03); box-shadow: 0 0 8px rgba(255, 149, 0, 0.2); }
+    }
+
+    .theme-toggle-btn {
+      background: var(--card-bg);
+      border: 1px solid var(--border-color);
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      color: var(--text-color);
+      box-shadow: var(--shadow-sm);
+      transition: var(--transition);
+    }
+
+    .theme-toggle-btn:active {
+      transform: scale(0.9);
+    }
+
+    .theme-toggle-btn svg {
+      width: 20px;
+      height: 20px;
+      fill: currentColor;
+    }
+
+    /* ==========================================
+       4. ЭКРАНЫ И НАВИГАЦИЯ (SPA)
+       ========================================== */
+    .screen {
+      display: none;
+      padding: 12px 20px;
+    }
+
+    .screen.active {
+      display: block;
+      animation: slide-up-screen 0.35s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+    }
+
+    @keyframes slide-up-screen {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Нижняя навигационная панель (iOS Tab Bar) */
+    .tab-bar {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: calc(100% - 32px);
+      max-width: 568px;
+      height: 66px;
+      background: rgba(255, 255, 255, 0.85);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-radius: 33px;
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.06);
+      display: flex;
+      justify-content: space-around;
+      align-items: center;
+      z-index: 100;
+      padding: 0 12px;
+      transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.3s ease;
+    }
+
+    [data-theme="dark"] .tab-bar {
+      background: rgba(28, 28, 30, 0.85);
+      border: 1px solid rgba(255, 255, 255, 0.05);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+    }
+
+    .tab-bar.hidden {
+      transform: translate(-50%, 100px);
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .tab-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      background: none;
+      border: none;
+      color: var(--text-secondary);
+      font-size: 0.65rem;
+      font-weight: 500;
+      cursor: pointer;
+      gap: 4px;
+      padding: 8px 16px;
+      border-radius: 20px;
+      transition: var(--transition);
+      flex: 1;
+    }
+
+    .tab-btn svg {
+      width: 22px;
+      height: 22px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 2.2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      transition: var(--transition);
+    }
+
+    .tab-btn.active {
+      color: var(--primary);
+    }
+
+    .tab-btn.active svg {
+      stroke: var(--primary);
+      transform: translateY(-2px);
+    }
+
+    /* ==========================================
+       5. КАРТОЧКИ И КОМПОНЕНТЫ
+       ========================================== */
+    .card {
+      background: var(--card-bg);
+      border-radius: var(--border-radius-md);
+      padding: 20px;
+      margin-bottom: 16px;
+      border: 1px solid var(--border-color);
+      box-shadow: var(--shadow-sm);
+      transition: var(--transition);
+    }
+
+    .card:active {
+      /* Мягкий отклик при нажатии на кликабельные карточки */
+      transform: scale(0.995);
+    }
+
+    .animate-card {
+      opacity: 0;
+      animation: card-appear 0.4s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+    }
+
+    @keyframes card-appear {
+      from { opacity: 0; transform: translateY(16px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Заголовки разделов */
+    .section-title {
+      font-family: 'Outfit', sans-serif;
+      font-size: 1.15rem;
+      font-weight: 700;
+      margin-bottom: 14px;
+      color: var(--text-color);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Премиальные кнопки */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      padding: 15px 20px;
+      border-radius: var(--border-radius-md);
+      border: none;
+      font-family: inherit;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: var(--transition);
+      gap: 10px;
+      text-decoration: none;
+    }
+
+    .btn:active {
+      transform: scale(0.97);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--primary), var(--purple));
+      color: #ffffff;
+      box-shadow: 0 6px 20px rgba(10, 132, 255, 0.25);
+    }
+
+    .btn-secondary {
+      background: var(--primary-bg);
+      color: var(--primary);
+    }
+
+    .btn-outline {
+      background: var(--card-bg);
+      border: 1.5px solid var(--border-color);
+      color: var(--text-color);
+    }
+
+    .btn-danger {
+      background: var(--danger-bg);
+      color: var(--danger);
+    }
+
+    .btn-sm {
+      padding: 10px 16px;
+      font-size: 0.85rem;
+      border-radius: var(--border-radius-sm);
+    }
+
+    /* Информационные баннеры */
+    .info-banner {
+      display: flex;
+      gap: 12px;
+      padding: 14px 16px;
+      border-radius: var(--border-radius-md);
+      margin-bottom: 16px;
+      border: 1px solid transparent;
+    }
+
+    .info-banner.warning {
+      background-color: var(--warning-bg);
+      border-color: rgba(255, 149, 0, 0.2);
+      color: var(--text-color);
+    }
+
+    .info-banner.warning svg {
+      color: var(--warning);
+      width: 22px;
+      height: 22px;
+      flex-shrink: 0;
+    }
+
+    .info-banner.error {
+      background-color: var(--danger-bg);
+      border-color: rgba(255, 59, 48, 0.2);
+      color: var(--text-color);
+    }
+
+    .info-banner.error svg {
+      color: var(--danger);
+      width: 22px;
+      height: 22px;
+      flex-shrink: 0;
+    }
+
+    .banner-content {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .banner-title {
+      font-weight: 700;
+      font-size: 0.9rem;
+    }
+
+    .banner-desc {
+      font-size: 0.8rem;
+      opacity: 0.9;
+    }
+
+    /* ==========================================
+       6. ЭКРАН 1: ГЛАВНАЯ (DASHBOARD)
+       ========================================== */
+    /* Виджет обратного отсчета */
+    .exam-countdown-card {
+      background: linear-gradient(135deg, #5856d6, #007aff);
+      color: #ffffff;
+      border-radius: var(--border-radius-md);
+      padding: 18px;
+      margin-bottom: 20px;
+      box-shadow: 0 8px 24px rgba(90, 86, 214, 0.25);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .exam-countdown-card::before {
+      content: '';
+      position: absolute;
+      top: -40px;
+      right: -40px;
+      width: 120px;
+      height: 120px;
+      background: rgba(255, 255, 255, 0.08);
+      border-radius: 50%;
+      pointer-events: none;
+    }
+
+    .countdown-title {
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      opacity: 0.9;
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+
+    .countdown-timer {
+      display: flex;
+      gap: 12px;
+    }
+
+    .time-block {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      background: rgba(255, 255, 255, 0.15);
+      padding: 8px 12px;
+      border-radius: 12px;
+      min-width: 55px;
+      backdrop-filter: blur(5px);
+      -webkit-backdrop-filter: blur(5px);
+    }
+
+    .time-val {
+      font-family: 'Outfit', sans-serif;
+      font-size: 1.45rem;
+      font-weight: 700;
+      line-height: 1.1;
+    }
+
+    .time-unit {
+      font-size: 0.65rem;
+      opacity: 0.8;
+      text-transform: uppercase;
+      margin-top: 2px;
+      font-weight: 600;
+    }
+
+    .countdown-actions {
+      margin-top: 12px;
+    }
+
+    .btn-text-white {
+      background: none;
+      border: none;
+      color: rgba(255, 255, 255, 0.85);
+      font-size: 0.75rem;
+      font-weight: 600;
+      cursor: pointer;
+      padding: 4px 8px;
+      border-radius: 6px;
+      transition: var(--transition);
+      text-decoration: underline;
+    }
+
+    .btn-text-white:hover {
+      color: #ffffff;
+      background: rgba(255, 255, 255, 0.1);
+    }
+
+    /* Радиальный круговой прогресс */
+    .progress-radial-card {
+      background: var(--card-bg);
+      border-radius: var(--border-radius-md);
+      padding: 18px;
+      margin-bottom: 18px;
+      border: 1px solid var(--border-color);
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      align-items: center;
+      gap: 20px;
+    }
+
+    .radial-chart-wrapper {
+      position: relative;
+      width: 76px;
+      height: 76px;
+      flex-shrink: 0;
+    }
+
+    .circular-chart {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    .circle-bg {
+      fill: none;
+      stroke: var(--border-color);
+      stroke-width: 3.5;
+    }
+
+    .circle {
+      fill: none;
+      stroke-width: 3.5;
+      stroke-linecap: round;
+      stroke: var(--primary);
+      transition: stroke-dasharray 0.35s ease;
+    }
+
+    .percentage {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      font-family: 'Outfit', sans-serif;
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--text-color);
+    }
+
+    .radial-info {
+      display: flex;
+      flex-direction: column;
+      flex-grow: 1;
+    }
+
+    .radial-title {
+      font-family: 'Outfit', sans-serif;
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: var(--text-color);
+    }
+
+    .radial-subtitle {
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+      margin-top: 3px;
+    }
+
+    /* Статистическая плитка с 4 счетчиками */
+    .dashboard-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .mini-stat-card {
+      background: var(--card-bg);
+      border-radius: var(--border-radius-md);
+      padding: 14px 16px;
+      border: 1px solid var(--border-color);
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .mini-stat-label {
+      font-size: 0.75rem;
+      color: var(--text-secondary);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 6px;
+    }
+
+    .mini-stat-value {
+      font-family: 'Outfit', sans-serif;
+      font-size: 1.35rem;
+      font-weight: 700;
+      color: var(--text-color);
+      display: flex;
+      align-items: baseline;
+      gap: 4px;
+    }
+
+    .mini-stat-unit {
+      font-size: 0.8rem;
+      font-weight: 500;
+      color: var(--text-secondary);
+    }
+
+    .dashboard-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    /* ==========================================
+       7. ЭКРАН 2: ВЫБОР ФАЙЛА / ТЕМЫ
+       ========================================== */
+    .topics-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .topic-card {
+      background: var(--card-bg);
+      border-radius: var(--border-radius-md);
+      border: 1px solid var(--border-color);
+      padding: 16px 18px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .topic-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .topic-title {
+      font-family: 'Outfit', sans-serif;
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--text-color);
+      line-height: 1.3;
+    }
+
+    .topic-status-badge {
+      font-size: 0.65rem;
+      font-weight: 700;
+      padding: 4px 8px;
+      border-radius: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      white-space: nowrap;
+    }
+
+    .topic-status-badge.loaded {
+      background: var(--success-bg);
+      color: var(--success);
+    }
+
+    .topic-status-badge.loading {
+      background: var(--warning-bg);
+      color: var(--warning);
+    }
+
+    .topic-status-badge.error {
+      background: var(--danger-bg);
+      color: var(--danger);
+    }
+
+    .topic-meta-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      font-size: 0.75rem;
+      color: var(--text-secondary);
+      border-top: 1px solid var(--border-color);
+      padding-top: 8px;
+    }
+
+    .topic-meta-item {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .topic-meta-val {
+      font-weight: 700;
+      color: var(--text-color);
+      font-size: 0.85rem;
+      margin-top: 2px;
+    }
+
+    .topic-progress-wrapper {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-top: 4px;
+    }
+
+    .progress-bar-bg {
+      flex-grow: 1;
+      height: 8px;
+      background: var(--border-color);
+      border-radius: 4px;
+      overflow: hidden;
+    }
+
+    .progress-bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--primary), var(--purple));
+      border-radius: 4px;
+      width: 0%;
+      transition: width 0.4s ease;
+    }
+
+    .topic-progress-text {
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--text-secondary);
+      width: 32px;
+      text-align: right;
+    }
+
+    /* ==========================================
+       8. ЭКРАН 3: НАСТРОЙКА ТЕСТА
+       ========================================== */
+    .settings-group {
+      margin-bottom: 20px;
+    }
+
+    .settings-label {
+      font-size: 0.8rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      color: var(--text-secondary);
+      margin-bottom: 8px;
+      display: block;
+    }
+
+    /* Радиокнопки выбора */
+    .settings-selector {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .selector-option {
+      background: var(--card-bg);
+      border: 1.5px solid var(--border-color);
+      border-radius: var(--border-radius-md);
+      padding: 14px 16px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      transition: var(--transition);
+    }
+
+    .selector-option:active {
+      transform: scale(0.99);
+    }
+
+    .selector-option.active {
+      border-color: var(--primary);
+      background-color: var(--primary-bg);
+    }
+
+    .radio-circle {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      border: 2px solid var(--border-color);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: var(--transition);
+    }
+
+    .selector-option.active .radio-circle {
+      border-color: var(--primary);
+    }
+
+    .radio-circle::after {
+      content: '';
+      width: 10px;
+      height: 10px;
+      background-color: var(--primary);
+      border-radius: 50%;
+      transform: scale(0);
+      transition: transform 0.2s ease;
+    }
+
+    .selector-option.active .radio-circle::after {
+      transform: scale(1);
+    }
+
+    .option-details {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .option-name {
+      font-weight: 600;
+      font-size: 0.95rem;
+      color: var(--text-color);
+    }
+
+    .option-desc {
+      font-size: 0.75rem;
+      color: var(--text-secondary);
+    }
+
+    /* Выбор количества кнопками-плитками */
+    .count-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 8px;
+    }
+
+    .count-btn {
+      background: var(--card-bg);
+      border: 1.5px solid var(--border-color);
+      padding: 12px 0;
+      border-radius: var(--border-radius-sm);
+      font-family: inherit;
+      font-weight: 600;
+      font-size: 0.9rem;
+      color: var(--text-color);
+      cursor: pointer;
+      transition: var(--transition);
+    }
+
+    .count-btn.active {
+      border-color: var(--primary);
+      background-color: var(--primary-bg);
+      color: var(--primary);
+    }
+
+    /* ==========================================
+       9. ЭКРАН 4: ЭКРАН ВОПРОСА
+       ========================================== */
+    .quiz-navbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .quiz-back-btn {
+      background: none;
+      border: none;
+      color: var(--text-secondary);
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.9rem;
+    }
+
+    .quiz-back-btn svg {
+      width: 18px;
+      height: 18px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 2.5;
+    }
+
+    .quiz-mode-badge {
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      padding: 4px 10px;
+      background: var(--purple-bg);
+      color: var(--purple);
+      border-radius: 12px;
+    }
+
+    .quiz-progress-section {
+      margin-bottom: 20px;
+    }
+
+    .quiz-progress-text {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.75rem;
+      color: var(--text-secondary);
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+
+    .quiz-queue-badge {
+      color: var(--warning);
+      font-weight: 700;
+    }
+
+    .quiz-question-card {
+      background: var(--card-bg);
+      border-radius: var(--border-radius-md);
+      padding: 22px;
+      margin-bottom: 16px;
+      border: 1px solid var(--border-color);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .question-text {
+      font-size: 1.1rem;
+      font-weight: 600;
+      line-height: 1.45;
+      color: var(--text-color);
+    }
+
+    /* Кнопки вариантов ответов */
+    .options-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .option-btn {
+      display: flex;
+      align-items: center;
+      width: 100%;
+      padding: 14px 16px;
+      background: var(--card-bg);
+      border: 1px solid var(--border-color);
+      border-radius: var(--border-radius-md);
+      color: var(--text-color);
+      font-family: inherit;
+      font-size: 0.9rem;
+      font-weight: 500;
+      text-align: left;
+      cursor: pointer;
+      transition: var(--transition);
+      box-shadow: var(--shadow-sm);
+      position: relative;
+    }
+
+    .option-btn:hover:not(:disabled) {
+      border-color: var(--primary);
+      box-shadow: 0 4px 12px rgba(0, 122, 255, 0.06);
+    }
+
+    .option-btn:active:not(:disabled) {
+      transform: scale(0.99);
+    }
+
+    .option-letter {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 28px;
+      height: 28px;
+      min-width: 28px;
+      border-radius: 50%;
+      background: var(--bg-color);
+      border: 1px solid var(--border-color);
+      font-weight: 700;
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+      transition: var(--transition);
+    }
+
+    .option-text-val {
+      flex-grow: 1;
+      padding-left: 12px;
+      line-height: 1.35;
+    }
+
+    .option-status-icon {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 22px;
+      height: 22px;
+      margin-left: 8px;
+      opacity: 0;
+      transition: var(--transition);
+      flex-shrink: 0;
+    }
+
+    /* Состояния вариантов ответов */
+    .option-btn.selected {
+      border-color: var(--primary);
+      background: var(--primary-bg);
+    }
+
+    .option-btn.selected .option-letter {
+      background: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
+    }
+
+    .option-btn.correct {
+      border-color: var(--success);
+      background: var(--success-bg);
+    }
+
+    .option-btn.correct .option-letter {
+      background: var(--success);
+      color: #ffffff;
+      border-color: var(--success);
+    }
+
+    .option-btn.correct .option-status-icon {
+      opacity: 1;
+      color: var(--success);
+    }
+
+    .option-btn.wrong {
+      border-color: var(--danger);
+      background: var(--danger-bg);
+    }
+
+    .option-btn.wrong .option-letter {
+      background: var(--danger);
+      color: #ffffff;
+      border-color: var(--danger);
+    }
+
+    .option-btn.wrong .option-status-icon {
+      opacity: 1;
+      color: var(--danger);
+    }
+
+    .option-btn:disabled {
+      cursor: default;
+    }
+
+    .option-btn:disabled:not(.correct):not(.wrong) {
+      opacity: 0.55;
+    }
+
+    /* Карточка с объяснением */
+    .explanation-card {
+      background: var(--card-bg);
+      border-radius: var(--border-radius-md);
+      padding: 16px;
+      margin-top: 14px;
+      border-left: 4px solid var(--purple);
+      box-shadow: var(--shadow-sm);
+      display: none;
+      animation: expand-explanation 0.3s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+    }
+
+    @keyframes expand-explanation {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .explanation-title {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--purple);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .explanation-text {
+      font-size: 0.9rem;
+      line-height: 1.45;
+      color: var(--text-color);
+    }
+
+    /* Панель кнопок действий снизу */
+    .quiz-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 20px;
+    }
+
+    .quiz-row-actions {
+      display: flex;
+      gap: 10px;
+    }
+
+    /* ==========================================
+       10. ЭКРАН 5: РЕЗУЛЬТАТЫ ТЕСТА
+       ========================================== */
+    .result-grade-card {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      padding: 24px 20px;
+    }
+
+    .result-grade-radial {
+      position: relative;
+      width: 120px;
+      height: 120px;
+      margin-bottom: 16px;
+    }
+
+    .result-grade-radial .percentage {
+      font-size: 1.7rem;
+      font-weight: 800;
+    }
+
+    .result-title {
+      font-family: 'Outfit', sans-serif;
+      font-size: 1.35rem;
+      font-weight: 700;
+      color: var(--text-color);
+    }
+
+    .result-desc {
+      font-size: 0.85rem;
+      color: var(--text-secondary);
+      margin-top: 6px;
+      max-width: 250px;
+    }
+
+    .result-stats-row {
+      display: flex;
+      justify-content: space-around;
+      border-top: 1px solid var(--border-color);
+      border-bottom: 1px solid var(--border-color);
+      padding: 14px 0;
+      margin-bottom: 20px;
+    }
+
+    .result-stat-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .result-stat-label {
+      font-size: 0.7rem;
+      color: var(--text-secondary);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 4px;
+    }
+
+    .result-stat-val {
+      font-family: 'Outfit', sans-serif;
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--text-color);
+    }
+
+    .result-errors-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-top: 14px;
+    }
+
+    .error-review-item {
+      border: 1px solid var(--border-color);
+      border-radius: var(--border-radius-md);
+      padding: 14px 16px;
+      background: var(--card-bg);
+    }
+
+    .error-review-q {
+      font-weight: 600;
+      font-size: 0.95rem;
+      margin-bottom: 8px;
+    }
+
+    .error-review-answers {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 0.85rem;
+      margin-bottom: 8px;
+      padding-left: 8px;
+      border-left: 2px solid var(--border-color);
+    }
+
+    .err-user-ans {
+      color: var(--danger);
+    }
+
+    .err-corr-ans {
+      color: var(--success);
+      font-weight: 600;
+    }
+
+    .error-review-exp {
+      background: var(--bg-color);
+      padding: 10px;
+      border-radius: var(--border-radius-sm);
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+    }
+
+    /* ==========================================
+       11. ЭКРАН 6: ПРОГРЕСС
+       ========================================== */
+    .stat-row-flex {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      font-size: 0.9rem;
+    }
+
+    .stat-label-with-color {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 500;
+    }
+
+    .color-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+    }
+
+    .color-dot.mastered { background-color: var(--success); }
+    .color-dot.learning { background-color: var(--warning); }
+    .color-dot.new { background-color: var(--text-secondary); }
+
+    .stat-val-bold {
+      font-weight: 700;
+    }
+
+    /* Стак-полоса (сегментированный прогресс-бар) */
+    .stacked-progress-bar {
+      display: flex;
+      height: 12px;
+      background-color: var(--border-color);
+      border-radius: 6px;
+      overflow: hidden;
+      margin: 14px 0 20px 0;
+    }
+
+    .bar-segment {
+      height: 100%;
+      transition: width 0.4s ease;
+    }
+
+    .bar-segment.mastered { background-color: var(--success); }
+    .bar-segment.learning { background-color: var(--warning); }
+    .bar-segment.new { background-color: var(--text-tertiary); }
+
+    /* Настройка даты экзамена */
+    .exam-date-picker-row {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      margin-top: 8px;
+    }
+
+    .date-input {
+      padding: 10px 14px;
+      border-radius: var(--border-radius-sm);
+      border: 1px solid var(--border-color);
+      background-color: var(--card-bg);
+      color: var(--text-color);
+      font-family: inherit;
+      font-size: 0.9rem;
+      outline: none;
+      cursor: pointer;
+      flex-grow: 1;
+    }
+
+    .date-input:focus {
+      border-color: var(--primary);
+    }
+
+    .exam-days-left-badge {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--purple);
+      background: var(--purple-bg);
+      padding: 10px 14px;
+      border-radius: var(--border-radius-sm);
+      white-space: nowrap;
+    }
+
+    /* Блок экспорта/импорта данных */
+    .danger-zone {
+      border: 1.5px dashed var(--danger);
+      background: rgba(255, 59, 48, 0.02);
+    }
+
+    .db-action-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      margin-top: 10px;
+    }
+
+    .file-input-wrapper {
+      position: relative;
+      width: 100%;
+    }
+
+    .file-input-wrapper input[type="file"] {
+      position: absolute;
+      left: 0;
+      top: 0;
+      opacity: 0;
+      width: 100%;
+      height: 100%;
+      cursor: pointer;
+    }
+
+    /* Список истории последних попыток */
+    .history-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .history-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.8rem;
+      padding: 10px 12px;
+      background: var(--bg-color);
+      border-radius: var(--border-radius-sm);
+    }
+
+    .history-meta {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .history-mode {
+      font-weight: 600;
+      color: var(--text-color);
+    }
+
+    .history-date {
+      color: var(--text-secondary);
+      font-size: 0.7rem;
+    }
+
+    .history-score {
+      font-family: 'Outfit', sans-serif;
+      font-weight: 700;
+      font-size: 0.95rem;
+    }
+
+    .history-score.success { color: var(--success); }
+    .history-score.normal { color: var(--text-color); }
+
+    /* ==========================================
+       12. МЕНЮ / МОДАЛЬНЫЕ ОКНА
+       ========================================== */
+    .modal-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(0, 0, 0, 0.4);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      z-index: 200;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    [data-theme="dark"] .modal-overlay {
+      background: rgba(0, 0, 0, 0.7);
+    }
+
+    .modal-card {
+      background: var(--card-bg);
+      border-radius: var(--border-radius-lg);
+      padding: 24px;
+      width: 100%;
+      max-width: 400px;
+      box-shadow: var(--shadow-lg);
+      border: 1px solid var(--border-color);
+      animation: modal-zoom 0.25s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+    }
+
+    @keyframes modal-zoom {
+      from { opacity: 0; transform: scale(0.95); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    .modal-title {
+      font-family: 'Outfit', sans-serif;
+      font-size: 1.2rem;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    .modal-desc {
+      font-size: 0.85rem;
+      color: var(--text-secondary);
+      margin-bottom: 20px;
+    }
+
+    .modal-actions {
+      display: flex;
+      gap: 12px;
+    }
+
+    /* Хинт прокрутки */
+    .scrollable-y {
+      max-height: 250px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+
+    .scrollable-y::-webkit-scrollbar {
+      width: 5px;
+    }
+
+    .scrollable-y::-webkit-scrollbar-thumb {
+      background-color: var(--border-color);
+      border-radius: 4px;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="app-container">
+    
+    <!-- ========================
+         ШАПКА (HEADER)
+         ======================== -->
+    <header class="app-header">
+      <div class="brand">
+        <span class="brand-title">PhysioPrep</span>
+        <span class="brand-subtitle" id="countdown-status">Интенсив</span>
+      </div>
+      <div class="header-actions">
+        <div class="streak-badge" id="header-streak">
+          <span class="streak-emoji">🔥</span>
+          <span class="streak-num" id="header-streak-count">0</span>
+        </div>
+        <button class="theme-toggle-btn" onclick="toggleTheme()" aria-label="Переключить тему">
+          <svg id="theme-icon" viewBox="0 0 24 24">
+            <!-- Будет заменен через JS -->
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- CORS ПРЕДУПРЕЖДЕНИЕ -->
+    <div class="info-banner warning animate-card" id="cors-warning-banner" style="display:none; margin: 12px 20px;">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+      <div class="banner-content">
+        <div class="banner-title">Запуск по протоколу file://</div>
+        <div class="banner-desc">CORS блокирует загрузку JSON-файлов. Мы автоматически подключили встроенную базу демо-вопросов, чтобы приложение работало локально. Для ваших файлов запустите Live Server или выгрузите проект на GitHub Pages!</div>
+      </div>
+    </div>
+
+    <!-- ==========================================
+         ЭКРАН 1: ГЛАВНАЯ (HOME TAB)
+         ========================================== -->
+    <main id="home-tab-view" class="screen active">
+      
+      <!-- Обратный отсчет до экзамена -->
+      <div class="exam-countdown-card animate-card">
+        <div class="countdown-title">До экзамена осталось:</div>
+        <div class="countdown-timer" id="countdown-timer-widget">
+          <div class="time-block"><span class="time-val" id="cd-days">0</span><span class="time-unit">дн</span></div>
+          <div class="time-block"><span class="time-val" id="cd-hours">00</span><span class="time-unit">ч</span></div>
+          <div class="time-block"><span class="time-val" id="cd-minutes">00</span><span class="time-unit">м</span></div>
+          <div class="time-block"><span class="time-val" id="cd-seconds">00</span><span class="time-unit">с</span></div>
+        </div>
+        <div class="countdown-actions">
+          <button class="btn-text-white" onclick="showExamDatePickerModal()">📅 Изменить дату экзамена</button>
+        </div>
+      </div>
+
+      <!-- Общий круговой прогресс -->
+      <div class="progress-radial-card animate-card" style="animation-delay: 0.1s;">
+        <div class="radial-chart-wrapper">
+          <svg viewBox="0 0 36 36" class="circular-chart">
+            <path class="circle-bg" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"/>
+            <path class="circle" id="global-progress-circle" stroke-dasharray="0, 100" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"/>
+          </svg>
+          <div class="percentage" id="global-progress-percent">0%</div>
+        </div>
+        <div class="radial-info">
+          <div class="radial-title">Выучено вопросов</div>
+          <div class="radial-subtitle" id="global-progress-sub">0 из 0 завершено (нужно mastery &ge; 3)</div>
+        </div>
+      </div>
+
+      <!-- Мелкая статистика -->
+      <div class="dashboard-grid animate-card" style="animation-delay: 0.15s;">
+        <div class="mini-stat-card">
+          <span class="mini-stat-label">Слабые вопросы</span>
+          <span class="mini-stat-value" id="dashboard-weak-count">0 <span class="mini-stat-unit">вопр</span></span>
+        </div>
+        <div class="mini-stat-card">
+          <span class="mini-stat-label">Повторение сегодня</span>
+          <span class="mini-stat-value" id="dashboard-due-count">0 <span class="mini-stat-unit">вопр</span></span>
+        </div>
+      </div>
+
+      <!-- Кнопки быстрого старта (Штурм) -->
+      <div class="card animate-card" style="animation-delay: 0.2s;">
+        <h3 class="section-title">🚀 Экспресс-штурм</h3>
+        <div class="dashboard-actions">
+          <button class="btn btn-primary" onclick="quickStartTest('smart')">
+            <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+            Начать умную тренировку
+          </button>
+          
+          <button class="btn btn-secondary" onclick="quickStartTest('new')">
+            🆕 Учить только новые вопросы
+          </button>
+          
+          <button class="btn btn-outline" onclick="quickStartTest('weak')">
+            ⚠️ Ошибки и слабые вопросы
+          </button>
+        </div>
+      </div>
+
+    </main>
+
+    <!-- ==========================================
+         ЭКРАН 2: ВЫБОР ФАЙЛА / ТЕМЫ (TOPICS TAB)
+         ========================================== -->
+    <main id="topics-tab-view" class="screen">
+      <div class="section-title">Выбор файла / темы</div>
+      <div class="topics-list" id="topics-list-container">
+        <!-- Генерируется через JS -->
+      </div>
+    </main>
+
+    <!-- ==========================================
+         ЭКРАН 3: НАСТРОЙКА ТЕСТА (SETUP SCREEN)
+         ========================================== -->
+    <main id="setup-screen" class="screen">
+      <div class="quiz-navbar">
+        <button class="quiz-back-btn" onclick="navigateToTab('topics')">
+          <svg viewBox="0 0 24 24"><path d="M15 19l-7-7 7-7"/></svg>
+          Назад к темам
+        </button>
+        <span class="quiz-mode-badge">Конфигуратор</span>
+      </div>
+
+      <div class="card animate-card">
+        <h3 class="section-title" id="setup-title">Настройка сессии</h3>
+        
+        <!-- Источник вопросов -->
+        <div class="settings-group">
+          <span class="settings-label">Источник вопросов</span>
+          <div class="settings-selector" id="setup-source-selector">
+            <!-- Будет заполнено через JS -->
+          </div>
+        </div>
+
+        <!-- Режим сессии -->
+        <div class="settings-group">
+          <span class="settings-label">Режим обучения</span>
+          <div class="settings-selector">
+            <div class="selector-option active" data-mode="smart" onclick="selectTestMode('smart')">
+              <div class="radio-circle"></div>
+              <div class="option-details">
+                <span class="option-name">Умный режим (Интенсив)</span>
+                <span class="option-desc">Повтор ошибок до победного. Фокус на новых и слабых вопросах.</span>
+              </div>
+            </div>
+            
+            <div class="selector-option" data-mode="study" onclick="selectTestMode('study')">
+              <div class="radio-circle"></div>
+              <div class="option-details">
+                <span class="option-name">Обучение с объяснениями</span>
+                <span class="option-desc">Показывает подсказки. Ошибочные вопросы уходят в хвост очереди.</span>
+              </div>
+            </div>
+            
+            <div class="selector-option" data-mode="normal" onclick="selectTestMode('normal')">
+              <div class="radio-circle"></div>
+              <div class="option-details">
+                <span class="option-name">Обычный тест (Экзамен)</span>
+                <span class="option-desc">Без повторов ошибок внутри сессии. Только один шанс на ответ.</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Количество вопросов -->
+        <div class="settings-group">
+          <span class="settings-label">Количество вопросов</span>
+          <div class="count-grid" id="setup-count-grid">
+            <button class="count-btn" data-count="5" onclick="selectTestCount(5)">5</button>
+            <button class="count-btn" data-count="10" onclick="selectTestCount(10)">10</button>
+            <button class="count-btn active" data-count="20" onclick="selectTestCount(20)">20</button>
+            <button class="count-btn" data-count="50" onclick="selectTestCount(50)">50</button>
+            <button class="count-btn" data-count="all" onclick="selectTestCount('all')">Все</button>
+          </div>
+        </div>
+
+        <button class="btn btn-primary" onclick="launchQuizSession()" style="margin-top: 10px;">
+          🚀 Запустить тренировку
+        </button>
+      </div>
+    </main>
+
+    <!-- ==========================================
+         ЭКРАН 4: ЭКРАН ВОПРОСА (QUIZ SCREEN)
+         ========================================== -->
+    <main id="quiz-screen" class="screen">
+      <div class="quiz-navbar">
+        <button class="quiz-back-btn" onclick="abortQuizSession()">
+          <svg viewBox="0 0 24 24"><path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+          Завершить
+        </button>
+        <span class="quiz-mode-badge" id="quiz-badge-mode">УМНЫЙ ШТУРМ</span>
+      </div>
+
+      <!-- Прогресс внутри сессии -->
+      <div class="quiz-progress-section">
+        <div class="quiz-progress-text">
+          <span id="quiz-progress-text-label">Вопрос 1 из 10</span>
+          <span class="quiz-queue-badge" id="quiz-queue-badge" style="display:none;">+2 в очереди</span>
+        </div>
+        <div class="progress-bar-bg">
+          <div class="progress-bar-fill" id="quiz-progress-bar-fill" style="width: 0%;"></div>
+        </div>
+      </div>
+
+      <!-- Вопрос -->
+      <div class="quiz-question-card animate-card">
+        <div class="question-text" id="quiz-question-text">
+          Загрузка вопроса...
+        </div>
+      </div>
+
+      <!-- Варианты -->
+      <div class="options-list" id="quiz-options-container">
+        <!-- Будут отрендерены через JS -->
+      </div>
+
+      <!-- Объяснение -->
+      <div class="explanation-card" id="quiz-explanation-card">
+        <div class="explanation-title">
+          <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+          Объяснение
+        </div>
+        <div class="explanation-text" id="quiz-explanation-text">
+          Физиологическое объяснение данного механизма...
+        </div>
+      </div>
+
+      <!-- Кнопки действий -->
+      <div class="quiz-actions">
+        <div class="quiz-row-actions">
+          <button class="btn btn-outline" id="quiz-btn-hard" onclick="toggleActiveQuestionHard()" style="flex: 1;">
+            ⭐ В сложные
+          </button>
+          <button class="btn btn-outline" id="quiz-btn-dontknow" onclick="triggerDontKnow()" style="flex: 1; color: var(--danger); border-color: rgba(255, 59, 48, 0.3);">
+            🤷 Не знаю
+          </button>
+        </div>
+        <button class="btn btn-primary" id="quiz-btn-next" onclick="moveToNextQuestion()" style="display: none;">
+          Дальше
+          <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+        </button>
+      </div>
+    </main>
+
+    <!-- ==========================================
+         ЭКРАН 5: РЕЗУЛЬТАТЫ ТЕСТА (RESULTS SCREEN)
+         ========================================== -->
+    <main id="results-screen" class="screen">
+      <div class="card animate-card">
+        <div class="result-grade-card">
+          <div class="result-grade-radial">
+            <svg viewBox="0 0 36 36" class="circular-chart">
+              <path class="circle-bg" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"/>
+              <path class="circle" id="result-radial-fill" stroke-dasharray="0, 100" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"/>
+            </svg>
+            <div class="percentage" id="result-radial-percent">0%</div>
+          </div>
+          <div class="result-title" id="result-grade-title">Отличная работа!</div>
+          <div class="result-desc" id="result-grade-desc">Вы успешно прошли этот тренировочный блок!</div>
+        </div>
+
+        <div class="result-stats-row">
+          <div class="result-stat-item">
+            <span class="result-stat-label">Правильно</span>
+            <span class="result-stat-val" id="result-stat-correct">0</span>
+          </div>
+          <div class="result-stat-item">
+            <span class="result-stat-label">Ошибки</span>
+            <span class="result-stat-val" id="result-stat-errors">0</span>
+          </div>
+          <div class="result-stat-item" id="result-requeued-stat-item">
+            <span class="result-stat-label">Повторено</span>
+            <span class="result-stat-val" id="result-stat-requeued">0</span>
+          </div>
+        </div>
+
+        <div class="dashboard-actions">
+          <button class="btn btn-primary" id="result-btn-retry-errors" onclick="retryFailedQuizQuestions()" style="display:none;">
+            🔄 Повторить только ошибки
+          </button>
+          <button class="btn btn-outline" onclick="navigateToTab('home')">
+            🏠 Вернуться на главную
+          </button>
+        </div>
+      </div>
+
+      <!-- Список ошибок для разбора -->
+      <div id="results-errors-container-wrapper" style="display: none;">
+        <h3 class="section-title">⚠️ Разбор ошибок</h3>
+        <div class="result-errors-list" id="results-errors-list-container">
+          <!-- Заполняется динамически -->
+        </div>
+      </div>
+    </main>
+
+    <!-- ==========================================
+         ЭКРАН 6: ПРОГРЕСС (PROGRESS TAB)
+         ========================================== -->
+    <main id="progress-tab-view" class="screen">
+      
+      <!-- Статистика распределения базы -->
+      <div class="card animate-card">
+        <h3 class="section-title">📊 Общий статус базы</h3>
+        
+        <div class="stat-row-flex">
+          <span class="stat-label-with-color"><span class="color-dot mastered"></span>Выучено (mastery &ge; 3)</span>
+          <span class="stat-val-bold" id="progress-stat-mastered">0 / 0</span>
+        </div>
+        <div class="stat-row-flex">
+          <span class="stat-label-with-color"><span class="color-dot learning"></span>В процессе изучения</span>
+          <span class="stat-val-bold" id="progress-stat-learning">0</span>
+        </div>
+        <div class="stat-row-flex">
+          <span class="stat-label-with-color"><span class="color-dot new"></span>Не изучено</span>
+          <span class="stat-val-bold" id="progress-stat-new">0</span>
+        </div>
+
+        <!-- Стак-прогресс-бар -->
+        <div class="stacked-progress-bar">
+          <div class="bar-segment mastered" id="stacked-bar-mastered" style="width: 0%;"></div>
+          <div class="bar-segment learning" id="stacked-bar-learning" style="width: 0%;"></div>
+          <div class="bar-segment new" id="stacked-bar-new" style="width: 0%;"></div>
+        </div>
+
+        <div class="stat-row-flex" style="border-top: 1.5px solid var(--border-color); padding-top: 10px; margin-top: 10px;">
+          <span>Средняя точность ответов:</span>
+          <span class="stat-val-bold" id="progress-stat-accuracy">0%</span>
+        </div>
+        <div class="stat-row-flex">
+          <span>Всего ответов:</span>
+          <span class="stat-val-bold" id="progress-stat-attempts">0</span>
+        </div>
+      </div>
+
+      <!-- Настройки даты экзамена -->
+      <div class="card animate-card" style="animation-delay: 0.1s;">
+        <h3 class="section-title">📅 Дата экзамена</h3>
+        <p style="font-size: 0.8rem; color: var(--text-secondary); margin-bottom: 8px;">
+          Настройте дату вашего экзамена, чтобы система вела точный обратный отсчет до дедлайна.
+        </p>
+        <div class="exam-date-picker-row">
+          <input type="date" class="date-input" id="exam-date-input-field" onchange="updateExamDateFromField(this.value)">
+          <div class="exam-days-left-badge" id="exam-days-left-badge-val">4 дня осталось</div>
+        </div>
+      </div>
+
+      <!-- Последние попытки -->
+      <div class="card animate-card" style="animation-delay: 0.15s;">
+        <h3 class="section-title">📜 История тренировок</h3>
+        <div class="history-list" id="history-list-container">
+          <!-- Заполняется динамически -->
+        </div>
+      </div>
+
+      <!-- Данные и бэкапы -->
+      <div class="card danger-zone animate-card" style="animation-delay: 0.2s;">
+        <h3 class="section-title" style="color: var(--danger);">⚙️ Резервные копии и сброс</h3>
+        <p style="font-size: 0.8rem; color: var(--text-secondary); margin-bottom: 12px;">
+          Сохраняйте резервные копии вашего прогресса, импортируйте на другие устройства или начните с чистого листа при необходимости.
+        </p>
+        
+        <div class="db-action-grid">
+          <button class="btn btn-outline btn-sm" onclick="exportUserProgress()">
+            📤 Экспорт
+          </button>
+          
+          <div class="file-input-wrapper">
+            <button class="btn btn-outline btn-sm" style="width: 100%;">📥 Импорт</button>
+            <input type="file" id="import-progress-file-input" accept=".json" onchange="importUserProgress(event)">
+          </div>
+        </div>
+
+        <button class="btn btn-danger btn-sm" onclick="showResetProgressModal()" style="margin-top: 12px; width: 100%;">
+          🗑️ Полностью сбросить прогресс
+        </button>
+      </div>
+
+    </main>
+
+    <!-- ==========================================
+         НИЖНИЙ ТАБ-БАР НАВИГАЦИИ (TAB BAR)
+         ========================================== -->
+    <nav class="tab-bar" id="app-tab-bar">
+      <button class="tab-btn active" id="tab-btn-home" onclick="navigateToTab('home')">
+        <svg viewBox="0 0 24 24">
+          <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+          <polyline points="9 22 9 12 15 12 15 22"/>
+        </svg>
+        Главная
+      </button>
+      
+      <button class="tab-btn" id="tab-btn-topics" onclick="navigateToTab('topics')">
+        <svg viewBox="0 0 24 24">
+          <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/>
+          <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>
+        </svg>
+        Темы
+      </button>
+      
+      <button class="tab-btn" id="tab-btn-progress" onclick="navigateToTab('progress')">
+        <svg viewBox="0 0 24 24">
+          <line x1="18" y1="20" x2="18" y2="10"/>
+          <line x1="12" y1="20" x2="12" y2="4"/>
+          <line x1="6" y1="20" x2="6" y2="14"/>
+        </svg>
+        Прогресс
+      </button>
+    </nav>
+
+    <!-- ==========================================
+         МОДАЛЬНЫЕ ОКНА И ОВЕРЛЕИ
+         ========================================== -->
+    <!-- Модалка смены даты экзамена -->
+    <div class="modal-overlay" id="exam-date-modal">
+      <div class="modal-card">
+        <div class="modal-title">Изменить дату экзамена</div>
+        <div class="modal-desc">Укажите дату сдачи экзамена по физиологии. На основе неё рассчитывается оставшееся время.</div>
+        <div style="margin-bottom: 20px;">
+          <input type="date" class="date-input" id="modal-date-picker-field" style="width: 100%;">
+        </div>
+        <div class="modal-actions">
+          <button class="btn btn-outline" onclick="closeExamDatePickerModal()" style="flex: 1;">Отмена</button>
+          <button class="btn btn-primary" onclick="saveExamDatePickerModal()" style="flex: 1;">Сохранить</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Модалка подтверждения сброса прогресса -->
+    <div class="modal-overlay" id="reset-confirm-modal">
+      <div class="modal-card">
+        <div class="modal-title" style="color: var(--danger);">Сбросить весь прогресс?</div>
+        <div class="modal-desc">Внимание! Это действие безвозвратно удалит все статистические данные, отметки сложных вопросов и историю тренировок. Вы уверены?</div>
+        <div class="modal-actions">
+          <button class="btn btn-outline" onclick="closeResetProgressModal()" style="flex: 1;">Отмена</button>
+          <button class="btn btn-danger" onclick="confirmResetProgress()" style="flex: 1;">Сбросить</button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ==========================================
+       13. JAVASCRIPT ЛОГИКА
+       ========================================== -->
+  <script>
+    // Массив путей к JSON-файлам согласно требованиям
+    const QUESTION_FILES = [
+      "blood_questions_1_to_50.json",
+      "51-100.json",
+      "101-150.json",
+      "151-200.json",
+      "201-250.json",
+      "251-300.json",
+      "301-350.json",
+      "351-400.json",
+      "401-450.json",
+      "451-500.json"
+    ];
+
+    // Встроенная база демо-вопросов (для CORS / локального запуска без веб-сервера)
+    const MOCK_QUESTIONS = [
+      {
+        "id": 1,
+        "question": "Каков основной механизм, обеспечивающий фазу быстрой деполяризации потенциала действия кардиомиоцитов желудочков?",
+        "options": {
+          "A": "Медленный входящий ток ионов кальция через каналы L-типа",
+          "B": "Быстрый входящий ток ионов натрия через потенциал-зависимые каналы",
+          "C": "Входящий ток ионов хлора в ответ на изменение мембранного потенциала",
+          "D": "Выходящий калиевый ток задержанного выпрямления",
+          "E": "Активный транспорт ионов натрия наружу с помощью Na+/K+-АТФазы"
+        },
+        "correct_option": "B",
+        "explanation": "Фаза быстрой деполяризации (фаза 0) потенциала действия сократительных кардиомиоцитов желудочков обеспечивается быстрым входом ионов натрия (Na+) в клетку через селективные потенциал-зависимые натриевые каналы, которые открываются при достижении порогового потенциала мембраны."
+      },
+      {
+        "id": 2,
+        "question": "Чем главным образом создается онкотическое давление плазмы крови человека?",
+        "options": {
+          "A": "Ионами натрия и хлора",
+          "B": "Глюкозой и мочевиной",
+          "C": "Белками плазмы крови (в основном альбуминами)",
+          "D": "Свободными липидами плазмы",
+          "E": "Форменными элементами (эритроцитами)"
+        },
+        "correct_option": "C",
+        "explanation": "Онкотическое давление представляет собой часть осмотического давления плазмы крови, обусловленную белками плазмы (коллоидами). Около 80% онкотического давления обеспечивают альбумины благодаря их высокой концентрации и низкой молекулярной массе по сравнению с глобулинами."
+      },
+      {
+        "id": 3,
+        "question": "Какова физиологическая норма величины рН артериальной крови человека?",
+        "options": {
+          "A": "6,85 – 6,95",
+          "B": "7,00 – 7,10",
+          "C": "7,36 – 7,44",
+          "D": "7,50 – 7,60",
+          "E": "5,50 – 6,50"
+        },
+        "correct_option": "C",
+        "explanation": "Водородный показатель (рН) крови здорового человека является одной из наиболее жестких констант гомеостаза и поддерживается в слабощелочном диапазоне 7,36–7,44. Отклонения за эти пределы вызывают тяжелый ацидоз или алкалоз."
+      },
+      {
+        "id": 4,
+        "question": "Какое патологическое соединение гемоглобина образуется при отравлении угарным газом?",
+        "options": {
+          "A": "Оксигемоглобин",
+          "B": "Карбгемоглобин",
+          "C": "Карбоксигемоглобин",
+          "D": "Метгемоглобин",
+          "E": "Миоглобин"
+        },
+        "correct_option": "C",
+        "explanation": "Соединение гемоглобина с угарным газом (оксидом углерода, CO) называется карбоксигемоглобином (HbCO). Сродство гемоглобина к CO в 200-300 раз выше, чем к кислороду, поэтому даже низкие концентрации CO ведут к быстрому вытеснению O2 и тканевой гипоксии."
+      },
+      {
+        "id": 5,
+        "question": "Какая клетка крови способна к активной миграции в очаг воспаления и превращению в макрофаг?",
+        "options": {
+          "A": "Нейтрофил",
+          "B": "Базофил",
+          "C": "Моноцит",
+          "D": "Эритроцит",
+          "E": "Тромбоцит"
+        },
+        "correct_option": "C",
+        "explanation": "Моноциты — самые крупные клетки лейкоцитарного ряда. Выходя из кровеносного русла в ткани, они дифференцируются в тканевые макрофаги, способные фагоцитировать до 100 микроорганизмов и клеточный детрит, очищая очаг воспаления."
+      }
+    ];
+
+    // ==========================================
+    // СОСТОЯНИЕ ПРИЛОЖЕНИЯ (STATE)
+    // ==========================================
+    let questionsDb = {};       // Кэш загруженных вопросов { "filePath": [...] }
+    let loadingStatus = {};     // Статус загрузки файлов { "filePath": {status, count, errorMsg} }
+    let activeSession = null;   // Данные текущего запущенного теста
+    let currentTheme = 'light'; // Светлая / темная тема
+    
+    // Структура базы данных SRS и настроек в localStorage
+    let srsData = {
+      questions: {},  // База SRS: { "filePath::questionId": {attempts, correct, wrong, streak, mastery, lastSeen, nextReview, markedHard} }
+      streak: {
+        count: 0,
+        lastActiveDate: null
+      },
+      history: [],    // История сессий: [{date, mode, sourceLabel, total, correctOnFirstTry, requeuedCount}]
+      examDate: null  // Дата экзамена
+    };
+
+    // Параметры конфигуратора теста по умолчанию
+    let testSetupConfig = {
+      source: 'all',  // 'all' | 'weak' | 'due' | specific filePath
+      mode: 'smart',  // 'smart' | 'study' | 'normal'
+      count: 20       // 5 | 10 | 20 | 50 | 'all'
+    };
+
+    // ==========================================
+    // ИНИЦИАЛИЗАЦИЯ ПРИЛОЖЕНИЯ
+    // ==========================================
+    window.addEventListener('DOMContentLoaded', () => {
+      loadTheme();
+      loadSrsData();
+      initExamDate();
+      detectProtocolAndLoad();
+      
+      // Запуск таймера обратного отсчета
+      setInterval(updateCountdownWidget, 1000);
+      updateCountdownWidget();
+    });
+
+    // Определение CORS ограничений и загрузка
+    function detectProtocolAndLoad() {
+      const isFileProtocol = window.location.protocol === 'file:';
+      
+      if (isFileProtocol) {
+        document.getElementById('cors-warning-banner').style.display = 'flex';
+        // Локально подключаем демо-вопросы в качестве topic1.json и topic2.json
+        loadDemoQuestionsFallback();
+      } else {
+        // Загружаем файлы через Fetch
+        fetchQuestionFiles();
+      }
+    }
+
+    // Загрузка демо-вопросов в кэш для демонстрации работоспособности
+    function loadDemoQuestionsFallback() {
+      // Инициализируем симуляцию
+      const demoFiles = ["blood_questions_1_to_50.json", "51-100.json"];
+      
+      demoFiles.forEach((file, index) => {
+        questionsDb[file] = MOCK_QUESTIONS.map(q => {
+          // Немного диверсифицируем ID для разных файлов
+          return {
+            ...q,
+            id: q.id + (index * 100)
+          };
+        });
+        loadingStatus[file] = {
+          status: 'loaded',
+          count: MOCK_QUESTIONS.length,
+          errorMsg: ''
+        };
+      });
+      
+      // Остальные помечаем ошибкой (так как их реально нет)
+      QUESTION_FILES.forEach(file => {
+        if (!demoFiles.includes(file)) {
+          loadingStatus[file] = {
+            status: 'error',
+            count: 0,
+            errorMsg: 'Заблокировано локальной политикой браузера (CORS)'
+          };
+        }
+      });
+      
+      refreshAllScreens();
+    }
+
+    // Загрузка встроенных демо-вопросов вручную кнопкой
+    function loadDemoQuestions() {
+      loadDemoQuestionsFallback();
+      alert("Демо-вопросы успешно подключены! Теперь вы можете протестировать интерфейс.");
+    }
+
+    // Асинхронный fetch файлов вопросов
+    async function fetchQuestionFiles() {
+      for (const file of QUESTION_FILES) {
+        loadingStatus[file] = { status: 'loading', count: 0, errorMsg: '' };
+        try {
+          const response = await fetch(file);
+          if (!response.ok) {
+            throw new Error(`Статус HTTP ${response.status}`);
+          }
+          const data = await response.json();
+          if (!Array.isArray(data)) {
+            throw new Error("Структура JSON не является массивом объектов");
+          }
+          
+          // Проверка структуры
+          data.forEach((q, idx) => {
+            if (!q.id || !q.question || !q.options || !q.correct_option) {
+              throw new Error(`Ошибка структуры в вопросе №${idx + 1}`);
+            }
+          });
+          
+          questionsDb[file] = data;
+          loadingStatus[file].status = 'loaded';
+          loadingStatus[file].count = data.length;
+        } catch (error) {
+          console.warn(`Файл ${file} не загружен: ${error.message}`);
+          loadingStatus[file].status = 'error';
+          loadingStatus[file].errorMsg = error.message;
+        }
+      }
+      refreshAllScreens();
+    }
+
+    // ==========================================
+    // УПРАВЛЕНИЕ ТЕМОЙ ОФОРМЛЕНИЯ
+    // ==========================================
+    function loadTheme() {
+      const savedTheme = localStorage.getItem('physioprep_theme');
+      const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+      
+      if (savedTheme === 'dark' || (!savedTheme && prefersDark)) {
+        setTheme('dark');
+      } else {
+        setTheme('light');
+      }
+    }
+
+    function setTheme(theme) {
+      currentTheme = theme;
+      document.documentElement.setAttribute('data-theme', theme);
+      localStorage.setItem('physioprep_theme', theme);
+      
+      // Обновление иконки
+      const themeIcon = document.getElementById('theme-icon');
+      if (theme === 'dark') {
+        themeIcon.innerHTML = `
+          <path d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364-6.364l-.707.707M6.343 17.657l-.707.707m0-12.728l.707.707m11.314 11.314l.707.707M12 5a7 7 0 100 14 7 7 0 000-14z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        `;
+      } else {
+        themeIcon.innerHTML = `
+          <path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z" />
+        `;
+      }
+    }
+
+    function toggleTheme() {
+      if (currentTheme === 'dark') {
+        setTheme('light');
+      } else {
+        setTheme('dark');
+      }
+    }
+
+    // ==========================================
+    // SRS И ХРАНИЛИЩЕ ДАННЫХ (LOCALSTORAGE)
+    // ==========================================
+    function loadSrsData() {
+      const saved = localStorage.getItem('physiology_srs_progress');
+      if (saved) {
+        try {
+          const parsed = JSON.parse(saved);
+          if (parsed && typeof parsed === 'object') {
+            srsData = {
+              questions: parsed.questions || {},
+              streak: parsed.streak || { count: 0, lastActiveDate: null },
+              history: parsed.history || [],
+              examDate: parsed.examDate || null
+            };
+          }
+        } catch (e) {
+          console.error("Ошибка парсинга прогресса:", e);
+        }
+      }
+      
+      // Отображение серии дней на шапке
+      document.getElementById('header-streak-count').textContent = srsData.streak ? srsData.streak.count : 0;
+    }
+
+    function saveSrsData() {
+      localStorage.setItem('physiology_srs_progress', JSON.stringify(srsData));
+      document.getElementById('header-streak-count').textContent = srsData.streak.count;
+    }
+
+    // Запись ответа в SRS по завершении шага
+    function recordSrsAnswer(questionKey, isCorrect) {
+      let qData = srsData.questions[questionKey];
+      if (!qData) {
+        qData = {
+          questionKey: questionKey,
+          attempts: 0,
+          correct: 0,
+          wrong: 0,
+          streak: 0,
+          mastery: 0,
+          difficulty: 'new',
+          lastSeen: null,
+          nextReview: null,
+          markedHard: false
+        };
+      }
+
+      qData.attempts += 1;
+      const now = new Date();
+      qData.lastSeen = now.toISOString();
+
+      if (isCorrect) {
+        qData.correct += 1;
+        qData.streak += 1;
+        qData.mastery = Math.min(3, qData.mastery + 1); // mastery limit = 3
+
+        // Рассчитываем ускоренные интервалы (в часах) для 4 дней:
+        // 1 правильный: 3 часа
+        // 2 подряд правильных: 12 часов
+        // 3 подряд правильных (mastered): 24 часа
+        // 4+ подряд правильных: 48 часов
+        let intervalHours = 3;
+        if (qData.streak === 2) intervalHours = 12;
+        else if (qData.streak === 3) intervalHours = 24;
+        else if (qData.streak >= 4) intervalHours = 48;
+
+        const nextDate = new Date(now.getTime() + intervalHours * 60 * 60 * 1000);
+        qData.nextReview = nextDate.toISOString();
+      } else {
+        qData.wrong += 1;
+        qData.streak = 0;
+        qData.mastery = Math.max(0, qData.mastery - 1);
+        qData.nextReview = now.toISOString(); // На повторение немедленно
+      }
+
+      // Определение сложности вопроса
+      if (qData.mastery >= 3) {
+        qData.difficulty = 'mastered';
+      } else {
+        qData.difficulty = 'learning';
+      }
+
+      srsData.questions[questionKey] = qData;
+      updateDailyStreak();
+      saveSrsData();
+    }
+
+    // Обновление серии дней
+    function updateDailyStreak() {
+      const todayStr = new Date().toISOString().split('T')[0]; // ГГГГ-ММ-ДД
+      
+      if (!srsData.streak) {
+        srsData.streak = { count: 0, lastActiveDate: null };
+      }
+      
+      const lastDate = srsData.streak.lastActiveDate;
+      
+      if (!lastDate) {
+        srsData.streak.count = 1;
+        srsData.streak.lastActiveDate = todayStr;
+      } else if (lastDate !== todayStr) {
+        const yesterday = new Date();
+        yesterday.setDate(yesterday.getDate() - 1);
+        const yesterdayStr = yesterday.toISOString().split('T')[0];
+        
+        if (lastDate === yesterdayStr) {
+          srsData.streak.count += 1;
+        } else {
+          srsData.streak.count = 1; // Сброс серии, если день пропущен
+        }
+        srsData.streak.lastActiveDate = todayStr;
+      }
+    }
+
+    // Регулировка даты экзамена
+    function initExamDate() {
+      if (!srsData.examDate) {
+        // По умолчанию 4 дня от текущего времени
+        const defaultDate = new Date();
+        defaultDate.setDate(defaultDate.getDate() + 4);
+        srsData.examDate = defaultDate.toISOString();
+        saveSrsData();
+      }
+    }
+
+    // ==========================================
+    // АЛГОРИТМ ТАЙМЕРА ОБРАТНОГО ОТСЧЕТА
+    // ==========================================
+    function updateCountdownWidget() {
+      if (!srsData.examDate) return;
+      
+      const target = new Date(srsData.examDate);
+      const now = new Date();
+      const diffMs = target - now;
+      
+      const daysVal = document.getElementById('cd-days');
+      const hoursVal = document.getElementById('cd-hours');
+      const minutesVal = document.getElementById('cd-minutes');
+      const secondsVal = document.getElementById('cd-seconds');
+      const statusText = document.getElementById('countdown-status');
+      const badgeText = document.getElementById('exam-days-left-badge-val');
+      
+      if (diffMs <= 0) {
+        // Время истекло
+        if (daysVal) daysVal.textContent = "0";
+        if (hoursVal) hoursVal.textContent = "00";
+        if (minutesVal) minutesVal.textContent = "00";
+        if (secondsVal) secondsVal.textContent = "00";
+        if (statusText) statusText.textContent = "Экзамен сегодня!";
+        if (badgeText) badgeText.textContent = "Экзамен наступил!";
+        return;
+      }
+      
+      const days = Math.floor(diffMs / (1000 * 60 * 60 * 24));
+      const hours = Math.floor((diffMs % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+      const minutes = Math.floor((diffMs % (1000 * 60 * 60)) / (1000 * 60));
+      const seconds = Math.floor((diffMs % (1000 * 60)) / 1000);
+      
+      if (daysVal) daysVal.textContent = days;
+      if (hoursVal) hoursVal.textContent = String(hours).padStart(2, '0');
+      if (minutesVal) minutesVal.textContent = String(minutes).padStart(2, '0');
+      if (secondsVal) secondsVal.textContent = String(seconds).padStart(2, '0');
+      
+      if (statusText) {
+        statusText.textContent = `Интенсив: остался ${days} дн.`;
+      }
+      
+      if (badgeText) {
+        badgeText.textContent = `${days}дн ${hours}ч осталось`;
+      }
+    }
+
+    // Управление датой экзамена из оверлея
+    function showExamDatePickerModal() {
+      const picker = document.getElementById('modal-date-picker-field');
+      if (srsData.examDate) {
+        picker.value = srsData.examDate.split('T')[0];
+      }
+      document.getElementById('exam-date-modal').style.display = 'flex';
+    }
+
+    function closeExamDatePickerModal() {
+      document.getElementById('exam-date-modal').style.display = 'none';
+    }
+
+    function saveExamDatePickerModal() {
+      const val = document.getElementById('modal-date-picker-field').value;
+      if (val) {
+        // Устанавливаем на начало указанного дня (00:00)
+        const dateObj = new Date(val + "T00:00:00");
+        srsData.examDate = dateObj.toISOString();
+        saveSrsData();
+        updateCountdownWidget();
+        renderProgressScreen();
+      }
+      closeExamDatePickerModal();
+    }
+
+    // Сохранение даты с экрана статистики напрямую
+    function updateExamDateFromField(value) {
+      if (value) {
+        const dateObj = new Date(value + "T00:00:00");
+        srsData.examDate = dateObj.toISOString();
+        saveSrsData();
+        updateCountdownWidget();
+        renderProgressScreen();
+      }
+    }
+
+    // ==========================================
+    // СПА РОУТИНГ И НАВИГАЦИЯ
+    // ==========================================
+    function navigateToTab(tabName) {
+      // Деактивация вкладок
+      document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+      document.querySelectorAll('.screen').forEach(scr => scr.classList.remove('active'));
+      
+      // Показываем плавающий таб-бар
+      document.getElementById('app-tab-bar').classList.remove('hidden');
+
+      if (tabName === 'home') {
+        document.getElementById('tab-btn-home').classList.add('active');
+        document.getElementById('home-tab-view').classList.add('active');
+        renderMainScreen();
+      } else if (tabName === 'topics') {
+        document.getElementById('tab-btn-topics').classList.add('active');
+        document.getElementById('topics-tab-view').classList.add('active');
+        renderTopicsScreen();
+      } else if (tabName === 'progress') {
+        document.getElementById('tab-btn-progress').classList.add('active');
+        document.getElementById('progress-tab-view').classList.add('active');
+        renderProgressScreen();
+      }
+    }
+
+    function showScreen(screenId) {
+      document.querySelectorAll('.screen').forEach(scr => scr.classList.remove('active'));
+      
+      // Скрываем плавающий таб-бар на экранах тестирования и настроек для чистоты UX
+      if (screenId === 'quiz-screen' || screenId === 'setup-screen' || screenId === 'results-screen') {
+        document.getElementById('app-tab-bar').classList.add('hidden');
+      } else {
+        document.getElementById('app-tab-bar').classList.remove('hidden');
+      }
+      
+      const target = document.getElementById(screenId);
+      if (target) {
+        target.classList.add('active');
+      }
+    }
+
+    // Обновление всех данных на экранах
+    function refreshAllScreens() {
+      renderMainScreen();
+      renderTopicsScreen();
+      renderProgressScreen();
+    }
+
+    // ==========================================
+    // ВЫЧИСЛЕНИЕ СТАТИСТИКИ ПО БАЗЕ
+    // ==========================================
+    function getGlobalStats() {
+      let total = 0;
+      let mastered = 0;
+      let learning = 0;
+      let newQ = 0;
+      let weak = 0;
+      let due = 0;
+      let totalAttempts = 0;
+      let totalCorrect = 0;
+
+      const now = new Date();
+
+      // Пробегаем по кэшу файлов
+      Object.keys(questionsDb).forEach(file => {
+        const list = questionsDb[file] || [];
+        total += list.length;
+
+        list.forEach(q => {
+          const key = `${file}::${q.id}`;
+          const srs = srsData.questions[key];
+
+          if (!srs) {
+            newQ += 1;
+          } else {
+            totalAttempts += srs.attempts;
+            totalCorrect += srs.correct;
+
+            if (srs.mastery >= 3) {
+              mastered += 1;
+            } else {
+              learning += 1;
+            }
+
+            // Слабый вопрос: mastery < 2 ИЛИ >= 2 ошибок ИЛИ помечен сложным
+            const isWeak = srs.markedHard || srs.wrong >= 2 || srs.mastery < 2;
+            if (isWeak) {
+              weak += 1;
+            }
+
+            // Повторение сегодня: настал срок
+            if (srs.nextReview) {
+              const reviewDate = new Date(srs.nextReview);
+              if (reviewDate <= now) {
+                due += 1;
+              }
+            }
+          }
+        });
+      });
+
+      const masteryPercent = total > 0 ? Math.round((mastered / total) * 100) : 0;
+      const accuracyPercent = totalAttempts > 0 ? Math.round((totalCorrect / totalAttempts) * 100) : 0;
+
+      return {
+        total, mastered, learning, newQ, weak, due,
+        masteryPercent, accuracyPercent, totalAttempts
+      };
+    }
+
+    // Статистика конкретного файла вопросов
+    function getFileStats(filePath) {
+      const list = questionsDb[filePath] || [];
+      const total = list.length;
+      let mastered = 0;
+      let learning = 0;
+      let weak = 0;
+      let newQ = 0;
+      
+      const now = new Date();
+
+      list.forEach(q => {
+        const key = `${filePath}::${q.id}`;
+        const srs = srsData.questions[key];
+
+        if (!srs) {
+          newQ += 1;
+        } else {
+          if (srs.mastery >= 3) mastered += 1;
+          else learning += 1;
+
+          const isWeak = srs.markedHard || srs.wrong >= 2 || srs.mastery < 2;
+          if (isWeak) weak += 1;
+        }
+      });
+
+      const progressPercent = total > 0 ? Math.round((mastered / total) * 100) : 0;
+
+      return { total, mastered, learning, weak, newQ, progressPercent };
+    }
+
+    // ==========================================
+    // РЕНДЕРИНГ ЭКРАНА 1: ГЛАВНАЯ (HOME)
+    // ==========================================
+    function renderMainScreen() {
+      const stats = getGlobalStats();
+
+      // Установка кругового прогресса
+      const progressCircle = document.getElementById('global-progress-circle');
+      const progressPercent = document.getElementById('global-progress-percent');
+      const progressSub = document.getElementById('global-progress-sub');
+      
+      if (progressCircle) {
+        // Окружность = 2 * PI * r = 2 * 3.14159 * 15.9155 = 100
+        progressCircle.setAttribute('stroke-dasharray', `${stats.masteryPercent}, 100`);
+      }
+      if (progressPercent) progressPercent.textContent = `${stats.masteryPercent}%`;
+      if (progressSub) progressSub.textContent = `${stats.mastered} из ${stats.total} вопросов освоено (mastery ≥ 3)`;
+
+      // Установка счетчиков плиток
+      document.getElementById('dashboard-weak-count').innerHTML = `${stats.weak} <span class="mini-stat-unit">вопр</span>`;
+      document.getElementById('dashboard-due-count').innerHTML = `${stats.due} <span class="mini-stat-unit">вопр</span>`;
+    }
+
+    // ==========================================
+    // РЕНДЕРИНГ ЭКРАНА 2: СПИСОК ТЕМ (TOPICS)
+    // ==========================================
+    function renderTopicsScreen() {
+      const container = document.getElementById('topics-list-container');
+      if (!container) return;
+      container.innerHTML = '';
+
+      QUESTION_FILES.forEach((file, index) => {
+        const status = loadingStatus[file] || { status: 'loading', count: 0, errorMsg: '' };
+        
+        let headerBadgeHtml = '';
+        let metaHtml = '';
+        let progressHtml = '';
+        let startButtonHtml = '';
+
+        if (status.status === 'loading') {
+          headerBadgeHtml = `<span class="topic-status-badge loading">Загрузка...</span>`;
+          metaHtml = `Загружаем данные из репозитория...`;
+        } else if (status.status === 'error') {
+          headerBadgeHtml = `<span class="topic-status-badge error" title="${status.errorMsg}">Ошибка</span>`;
+          metaHtml = `<span style="color: var(--danger); font-size: 0.75rem;">Файл не загружен: ${status.errorMsg}</span>`;
+        } else if (status.status === 'loaded') {
+          const stats = getFileStats(file);
+          headerBadgeHtml = `<span class="topic-status-badge loaded">Готово</span>`;
+          
+          metaHtml = `
+            <div class="topic-meta-grid">
+              <div class="topic-meta-item">Всего вопросов<span class="topic-meta-val">${stats.total}</span></div>
+              <div class="topic-meta-item">Изучено (mastery&ge;3)<span class="topic-meta-val" style="color: var(--success);">${stats.mastered}</span></div>
+              <div class="topic-meta-item">Слабых вопросов<span class="topic-meta-val" style="color: var(--warning);">${stats.weak}</span></div>
+            </div>
+          `;
+
+          progressHtml = `
+            <div class="topic-progress-wrapper">
+              <div class="progress-bar-bg">
+                <div class="progress-bar-fill" style="width: ${stats.progressPercent}%;"></div>
+              </div>
+              <div class="topic-progress-text">${stats.progressPercent}%</div>
+            </div>
+          `;
+
+          startButtonHtml = `
+            <button class="btn btn-secondary btn-sm" onclick="navigateToTestSetup('${file}')" style="margin-top: 8px;">
+              Настроить тест
+            </button>
+          `;
+        }
+
+        // Извлечение имени файла для чистого отображения
+        const fileName = file.split('/').pop();
+        const displayTitle = `Тема ${index + 1}: ${fileName}`;
+
+        const card = document.createElement('div');
+        card.className = 'topic-card animate-card';
+        card.style.animationDelay = `${index * 0.05}s`;
+        card.innerHTML = `
+          <div class="topic-header">
+            <span class="topic-title">${displayTitle}</span>
+            ${headerBadgeHtml}
+          </div>
+          ${progressHtml}
+          ${metaHtml}
+          ${startButtonHtml}
+        `;
+
+        container.appendChild(card);
+      });
+    }
+
+    // ==========================================
+    // РЕНДЕРИНГ ЭКРАНА 6: ПРОГРЕСС И СТАТИСТИКА (PROGRESS)
+    // ==========================================
+    function renderProgressScreen() {
+      const stats = getGlobalStats();
+
+      // Числовые метрики
+      document.getElementById('progress-stat-mastered').textContent = `${stats.mastered} из ${stats.total}`;
+      document.getElementById('progress-stat-learning').textContent = stats.learning;
+      document.getElementById('progress-stat-new').textContent = stats.newQ;
+      document.getElementById('progress-stat-accuracy').textContent = `${stats.accuracyPercent}%`;
+      document.getElementById('progress-stat-attempts').textContent = stats.totalAttempts;
+
+      // Установка сегментированного прогресс-бара
+      const mBar = document.getElementById('stacked-bar-mastered');
+      const lBar = document.getElementById('stacked-bar-learning');
+      const nBar = document.getElementById('stacked-bar-new');
+
+      if (stats.total > 0) {
+        const mPct = (stats.mastered / stats.total) * 100;
+        const lPct = (stats.learning / stats.total) * 100;
+        const nPct = (stats.newQ / stats.total) * 100;
+
+        mBar.style.width = `${mPct}%`;
+        lBar.style.width = `${lPct}%`;
+        nBar.style.width = `${nPct}%`;
+      } else {
+        mBar.style.width = '0%';
+        lBar.style.width = '0%';
+        nBar.style.width = '0%';
+      }
+
+      // Синхронизация полей ввода даты
+      const dateField = document.getElementById('progress-date-input-field');
+      if (dateField && srsData.examDate) {
+        dateField.value = srsData.examDate.split('T')[0];
+      }
+      
+      const dateInput = document.getElementById('exam-date-input-field');
+      if (dateInput && srsData.examDate) {
+        dateInput.value = srsData.examDate.split('T')[0];
+      }
+
+      // Генерация истории
+      const historyContainer = document.getElementById('history-list-container');
+      if (historyContainer) {
+        historyContainer.innerHTML = '';
+        if (!srsData.history || srsData.history.length === 0) {
+          historyContainer.innerHTML = '<div style="font-size: 0.85rem; color: var(--text-secondary); text-align: center; padding: 12px 0;">История пуста. Пройдите первый тест!</div>';
+        } else {
+          // Показываем последние 5 сессий (в обратном порядке)
+          const reversedHistory = [...srsData.history].reverse().slice(0, 5);
+          reversedHistory.forEach(item => {
+            const dateObj = new Date(item.date);
+            const formattedDate = dateObj.toLocaleDateString('ru-RU') + ' ' + dateObj.toLocaleTimeString('ru-RU', {hour: '2-digit', minute:'2-digit'});
+            
+            const scorePercent = item.total > 0 ? Math.round((item.correctOnFirstTry / item.total) * 100) : 0;
+            const scoreClass = scorePercent >= 80 ? 'success' : 'normal';
+
+            // Название режима на русском
+            let modeName = 'Тест';
+            if (item.mode === 'smart') modeName = '🧠 Умный штурм';
+            else if (item.mode === 'study') modeName = '📖 Заучивание';
+            else if (item.mode === 'normal') modeName = '🎯 Экзамен';
+            else if (item.mode === 'errors') modeName = '⚠️ Работа над ошибками';
+
+            const div = document.createElement('div');
+            div.className = 'history-item';
+            div.innerHTML = `
+              <div class="history-meta">
+                <span class="history-mode">${modeName} (${item.sourceLabel || 'все'})</span>
+                <span class="history-date">${formattedDate}</span>
+              </div>
+              <span class="history-score ${scoreClass}">
+                ${item.correctOnFirstTry}/${item.total} (${scorePercent}%)
+                ${item.requeuedCount > 0 ? ` <span style="font-size:0.7rem; color:var(--text-secondary)">+${item.requeuedCount}</span>` : ''}
+              </span>
+            `;
+            historyContainer.appendChild(div);
+          });
+        }
+      }
+    }
+
+    // ==========================================
+    // ЭКРАН НАСТРОЙКИ ТЕСТА
+    // ==========================================
+    function navigateToTestSetup(filePath) {
+      testSetupConfig.source = filePath;
+      showScreen('setup-screen');
+      
+      // Заполнение селектора источника
+      const sourceSelector = document.getElementById('setup-source-selector');
+      sourceSelector.innerHTML = '';
+
+      // Множество "Все файлы"
+      const fileOption = document.createElement('div');
+      fileOption.className = `selector-option ${testSetupConfig.source === 'all' ? 'active' : ''}`;
+      fileOption.setAttribute('data-source', 'all');
+      fileOption.onclick = () => selectTestSource('all');
+      fileOption.innerHTML = `
+        <div class="radio-circle"></div>
+        <div class="option-details">
+          <span class="option-name">Все темы и файлы</span>
+          <span class="option-desc">Вопросы будут выбраны случайным образом из всех 10 файлов.</span>
+        </div>
+      `;
+      sourceSelector.appendChild(fileOption);
+
+      // Текущий выбранный файл отдельно
+      if (filePath && filePath !== 'all') {
+        const stats = getFileStats(filePath);
+        const fileName = filePath.split('/').pop();
+
+        const currentFileOption = document.createElement('div');
+        currentFileOption.className = `selector-option active`;
+        currentFileOption.setAttribute('data-source', filePath);
+        currentFileOption.onclick = () => selectTestSource(filePath);
+        currentFileOption.innerHTML = `
+          <div class="radio-circle"></div>
+          <div class="option-details">
+            <span class="option-name">${fileName}</span>
+            <span class="option-desc">Только вопросы из этого файла (${stats.total} шт.). Прогресс: ${stats.progressPercent}%.</span>
+          </div>
+        `;
+        sourceSelector.appendChild(currentFileOption);
+      }
+
+      // Рендеринг активных классов для вариантов и количества вопросов
+      syncTestSetupUI();
+    }
+
+    function selectTestSource(src) {
+      testSetupConfig.source = src;
+      document.querySelectorAll('#setup-source-selector .selector-option').forEach(opt => {
+        if (opt.getAttribute('data-source') === src) {
+          opt.classList.add('active');
+        } else {
+          opt.classList.remove('active');
+        }
+      });
+    }
+
+    function selectTestMode(mode) {
+      testSetupConfig.mode = mode;
+      document.querySelectorAll('#setup-screen [data-mode]').forEach(opt => {
+        if (opt.getAttribute('data-mode') === mode) {
+          opt.classList.add('active');
+        } else {
+          opt.classList.remove('active');
+        }
+      });
+    }
+
+    function selectTestCount(count) {
+      testSetupConfig.count = count;
+      document.querySelectorAll('#setup-count-grid .count-btn').forEach(btn => {
+        if (btn.getAttribute('data-count') == String(count)) {
+          btn.classList.add('active');
+        } else {
+          btn.classList.remove('active');
+        }
+      });
+    }
+
+    function syncTestSetupUI() {
+      selectTestMode(testSetupConfig.mode);
+      selectTestCount(testSetupConfig.count);
+    }
+
+    // Быстрый запуск тренировки с главного экрана
+    function quickStartTest(type) {
+      // Авто-настройки в зависимости от клика
+      if (type === 'smart') {
+        testSetupConfig.source = 'all';
+        testSetupConfig.mode = 'smart';
+        testSetupConfig.count = 20;
+      } else if (type === 'new') {
+        // Учить новые
+        testSetupConfig.source = 'all';
+        testSetupConfig.mode = 'study';
+        testSetupConfig.count = 15;
+        // Будет отфильтровано при сборке очереди
+      } else if (type === 'weak') {
+        // Слабые
+        testSetupConfig.source = 'weak';
+        testSetupConfig.mode = 'smart';
+        testSetupConfig.count = 20;
+      }
+      
+      launchQuizSession(type);
+    }
+
+    // ==========================================
+    // УМНЫЙ АЛГОРИТМ И СБОРКА ОЧЕРЕДИ СЕССИИ
+    // ==========================================
+    function launchQuizSession(specialFilterType = '') {
+      let sourceQuestions = [];
+      const now = new Date();
+
+      // 1. Сбор пула вопросов в зависимости от источника
+      if (testSetupConfig.source === 'all') {
+        // Все загруженные файлы
+        Object.keys(questionsDb).forEach(file => {
+          if (loadingStatus[file]?.status === 'loaded') {
+            questionsDb[file].forEach(q => {
+              sourceQuestions.push({
+                ...q,
+                filePath: file,
+                questionKey: `${file}::${q.id}`
+              });
+            });
+          }
+        });
+      } else if (testSetupConfig.source === 'weak') {
+        // Все слабые вопросы
+        Object.keys(questionsDb).forEach(file => {
+          if (loadingStatus[file]?.status === 'loaded') {
+            questionsDb[file].forEach(q => {
+              const key = `${file}::${q.id}`;
+              const srs = srsData.questions[key];
+              const isWeak = srs && (srs.markedHard || srs.wrong >= 2 || srs.mastery < 2);
+              if (isWeak) {
+                sourceQuestions.push({
+                  ...q,
+                  filePath: file,
+                  questionKey: key
+                });
+              }
+            });
+          }
+        });
+      } else if (testSetupConfig.source === 'due') {
+        // Просроченные для повторения
+        Object.keys(questionsDb).forEach(file => {
+          if (loadingStatus[file]?.status === 'loaded') {
+            questionsDb[file].forEach(q => {
+              const key = `${file}::${q.id}`;
+              const srs = srsData.questions[key];
+              if (srs && srs.nextReview && new Date(srs.nextReview) <= now) {
+                sourceQuestions.push({
+                  ...q,
+                  filePath: file,
+                  questionKey: key
+                });
+              }
+            });
+          }
+        });
+      } else {
+        // Конкретный выбранный файл
+        const file = testSetupConfig.source;
+        if (loadingStatus[file]?.status === 'loaded') {
+          questionsDb[file].forEach(q => {
+            sourceQuestions.push({
+              ...q,
+              filePath: file,
+              questionKey: `${file}::${q.id}`
+            });
+          });
+        }
+      }
+
+      // Проверка на пустоту пула
+      if (sourceQuestions.length === 0) {
+        if (testSetupConfig.source === 'weak') {
+          alert("У вас нет слабых вопросов! Пройдите обычные тесты, чтобы накопить статистику ошибок.");
+        } else if (testSetupConfig.source === 'due') {
+          alert("Нет вопросов, требующих повторения прямо сейчас. Запустите Умный штурм!");
+        } else {
+          alert("Внимание: вопросы для запуска теста не загружены. Проверьте подключение файлов в папку data/.");
+        }
+        return;
+      }
+
+      // Дополнительная фильтрация для быстрого старта (например "Новые")
+      if (specialFilterType === 'new') {
+        sourceQuestions = sourceQuestions.filter(q => {
+          const srs = srsData.questions[q.questionKey];
+          return !srs || srs.attempts === 0;
+        });
+        if (sourceQuestions.length === 0) {
+          alert("Отличная новость! Все вопросы базы уже были просмотрены вами. Нет новых вопросов.");
+          return;
+        }
+      }
+
+      // 2. Ранжирование/Сортировка
+      let finalQueue = [];
+
+      if (testSetupConfig.mode === 'smart' || specialFilterType === 'smart') {
+        // Умный алгоритм приоритизации
+        // Рассчитываем ценность каждого вопроса (приоритетный балл):
+        // Новые: +6 баллов
+        // Слабые / С ошибками: +10 баллов
+        // Требующие повторения прямо сейчас: +8 баллов
+        // Освоенные (mastery>=3): -4 балла
+        // Рандомизация-шум: от 0 до 3
+        const scored = sourceQuestions.map(q => {
+          const srs = srsData.questions[q.questionKey];
+          let score = 0;
+          
+          if (!srs) {
+            score += 6; // Новый
+          } else {
+            if (srs.markedHard || srs.wrong >= 2 || srs.mastery < 2) {
+              score += 10; // Слабый / Трудный
+            }
+            if (srs.nextReview && new Date(srs.nextReview) <= now) {
+              score += 8;  // Пора повторить
+            }
+            if (srs.mastery >= 3) {
+              score -= 4;  // Хорошо освоен
+            }
+          }
+          
+          score += Math.random() * 3.0; // Легкий случайный дрейф
+          return { q, score };
+        });
+
+        // Сортировка по убыванию балла приоритета
+        scored.sort((a, b) => b.score - a.score);
+        finalQueue = scored.map(item => item.q);
+      } else {
+        // Простая случайная перетасовка
+        finalQueue = sourceQuestions.sort(() => Math.random() - 0.5);
+      }
+
+      // 3. Обрезка очереди по количеству
+      let limit = testSetupConfig.count;
+      if (limit !== 'all') {
+        limit = parseInt(limit, 10);
+        finalQueue = finalQueue.slice(0, limit);
+      }
+
+      // 4. Инициализация объекта сессии
+      activeSession = {
+        questions: finalQueue,        // Очередь вопросов (может расширяться из-за ошибок)
+        originalLength: finalQueue.length, // Изначальная длина для расчета прогресса
+        currentIndex: 0,              // Номер текущего отображаемого вопроса в очереди
+        correctOnFirstTryCount: 0,    // Счетчик чистых верных ответов
+        requeuedCount: 0,             // Количество повторных добавлений из-за ошибок
+        incorrectKeys: new Set(),     // Вопросы, где пользователь ошибся хотя бы 1 раз за сессию
+        sessionAnswers: {},           // Лог ответов сессии для экрана результатов
+        mode: testSetupConfig.mode,   // Режим обучения
+        source: testSetupConfig.source,
+        sourceLabel: testSetupConfig.source === 'all' ? 'все темы' : testSetupConfig.source === 'weak' ? 'слабые' : testSetupConfig.source.split('/').pop(),
+        startTime: new Date()
+      };
+
+      // Переход на экран вопроса
+      showScreen('quiz-screen');
+      
+      // Установка бейджа режима
+      const badge = document.getElementById('quiz-badge-mode');
+      if (activeSession.mode === 'smart') badge.textContent = '🧠 Умный штурм';
+      else if (activeSession.mode === 'study') badge.textContent = '📖 Заучивание';
+      else if (activeSession.mode === 'normal') badge.textContent = '🎯 Экзамен';
+      
+      renderQuizQuestion();
+    }
+
+    // ==========================================
+    // ЛОГИКА ТЕСТИРОВАНИЯ (QUIZ CONTROLLER)
+    // ==========================================
+    function renderQuizQuestion() {
+      if (!activeSession) return;
+      
+      const idx = activeSession.currentIndex;
+      const totalOriginal = activeSession.originalLength;
+      const currentQueueLength = activeSession.questions.length;
+      
+      // Проверка на завершение сессии
+      if (idx >= currentQueueLength) {
+        finishQuizSession();
+        return;
+      }
+
+      const q = activeSession.questions[idx];
+      const srs = srsData.questions[q.questionKey] || { markedHard: false };
+
+      // Скрываем объяснение, кнопку "Дальше"
+      document.getElementById('quiz-explanation-card').style.display = 'none';
+      document.getElementById('quiz-btn-next').style.display = 'none';
+      
+      // Показываем стандартные кнопки
+      document.getElementById('quiz-btn-dontknow').style.display = 'block';
+      document.getElementById('quiz-btn-dontknow').disabled = false;
+      
+      // Обновление прогресс-бара и текста
+      // Рассчитываем прогресс завершения по исходному числу верных ответов:
+      const answeredOriginal = idx;
+      let percent = Math.round((answeredOriginal / totalOriginal) * 100);
+      if (percent > 100) percent = 100;
+      
+      document.getElementById('quiz-progress-bar-fill').style.style = `width: ${percent}%;`;
+      document.getElementById('quiz-progress-bar-fill').style.width = `${percent}%`;
+      
+      // Подпись прогресса
+      const labelText = `Вопрос ${answeredOriginal + 1} из ${totalOriginal}`;
+      document.getElementById('quiz-progress-text-label').textContent = labelText;
+
+      // Очередь ошибок
+      const queueBadge = document.getElementById('quiz-queue-badge');
+      const inQueue = currentQueueLength - totalOriginal;
+      if (inQueue > 0 && activeSession.mode !== 'normal') {
+        queueBadge.textContent = `+${currentQueueLength - idx - (totalOriginal - answeredOriginal)} на повтор`;
+        queueBadge.style.display = 'inline';
+      } else {
+        queueBadge.style.display = 'none';
+      }
+
+      // Текст вопроса
+      document.getElementById('quiz-question-text').textContent = q.question;
+
+      // Текст кнопки Сложных
+      const hardBtn = document.getElementById('quiz-btn-hard');
+      if (srs.markedHard) {
+        hardBtn.innerHTML = '★ Из сложных';
+        hardBtn.style.color = 'var(--warning)';
+        hardBtn.style.borderColor = 'var(--warning)';
+      } else {
+        hardBtn.innerHTML = '☆ В сложные';
+        hardBtn.style.color = 'var(--text-color)';
+        hardBtn.style.borderColor = 'var(--border-color)';
+      }
+
+      // Варианты ответов
+      const optContainer = document.getElementById('quiz-options-container');
+      optContainer.innerHTML = '';
+
+      Object.keys(q.options).forEach(letter => {
+        const optionText = q.options[letter];
+        
+        const btn = document.createElement('button');
+        btn.className = 'option-btn';
+        btn.onclick = () => handleOptionSelection(letter);
+        btn.innerHTML = `
+          <span class="option-letter">${letter}</span>
+          <span class="option-text-val">${optionText}</span>
+          <span class="option-status-icon"></span>
+        `;
+        optContainer.appendChild(btn);
+      });
+    }
+
+    // Обработка клика по варианту ответа
+    function handleOptionSelection(selectedLetter) {
+      if (!activeSession) return;
+      const idx = activeSession.currentIndex;
+      const q = activeSession.questions[idx];
+      const correct = q.correct_option;
+      const qKey = q.questionKey;
+
+      // Блокируем кнопку "Не знаю"
+      document.getElementById('quiz-btn-dontknow').disabled = true;
+
+      // Проверяем правильность
+      const isCorrect = (selectedLetter === correct);
+      const isFirstTry = !activeSession.incorrectKeys.has(qKey);
+
+      if (isCorrect) {
+        if (isFirstTry) {
+          activeSession.correctOnFirstTryCount += 1;
+          recordSrsAnswer(qKey, true);
+        }
+      } else {
+        if (isFirstTry) {
+          activeSession.incorrectKeys.add(qKey);
+          recordSrsAnswer(qKey, false);
+        }
+        
+        // Алгоритм Active Recall (До победного повтора)
+        // Дублируем вопрос в конец массива, если это не обычный экзаменационный режим
+        if (activeSession.mode !== 'normal') {
+          activeSession.questions.push(q);
+          activeSession.requeuedCount += 1;
+        }
+      }
+
+      // Сохраняем в лог сессии
+      activeSession.sessionAnswers[idx] = {
+        questionText: q.question,
+        options: q.options,
+        userSelection: selectedLetter,
+        correctOption: correct,
+        explanation: q.explanation,
+        isCorrect: isCorrect,
+        firstTry: isFirstTry
+      };
+
+      // Визуальная подсветка правильного и неправильного
+      const container = document.getElementById('quiz-options-container');
+      const buttons = container.querySelectorAll('.option-btn');
+      
+      buttons.forEach(btn => {
+        const letter = btn.querySelector('.option-letter').textContent.trim();
+        btn.disabled = true; // Отключаем кнопки
+
+        const statusIcon = btn.querySelector('.option-status-icon');
+
+        if (letter === correct) {
+          btn.classList.add('correct');
+          statusIcon.innerHTML = `
+            <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+          `;
+        } else if (letter === selectedLetter && !isCorrect) {
+          btn.classList.add('wrong');
+          statusIcon.innerHTML = `
+            <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+          `;
+        }
+      });
+
+      // Показ объяснения
+      const expCard = document.getElementById('quiz-explanation-card');
+      const expText = document.getElementById('quiz-explanation-text');
+      
+      if (q.explanation) {
+        expText.textContent = q.explanation;
+        expCard.style.display = 'block';
+      }
+
+      // Показываем кнопку перехода к следующему вопросу
+      document.getElementById('quiz-btn-next').style.display = 'flex';
+    }
+
+    // Обработка кнопки "Не знаю" (эквивалентно ошибке)
+    function triggerDontKnow() {
+      if (!activeSession) return;
+      const idx = activeSession.currentIndex;
+      const q = activeSession.questions[idx];
+      const qKey = q.questionKey;
+
+      const isFirstTry = !activeSession.incorrectKeys.has(qKey);
+      if (isFirstTry) {
+        activeSession.incorrectKeys.add(qKey);
+        recordSrsAnswer(qKey, false);
+      }
+
+      // Реинсерт в конец очереди
+      if (activeSession.mode !== 'normal') {
+        activeSession.questions.push(q);
+        activeSession.requeuedCount += 1;
+      }
+
+      activeSession.sessionAnswers[idx] = {
+        questionText: q.question,
+        options: q.options,
+        userSelection: null,
+        correctOption: q.correct_option,
+        explanation: q.explanation,
+        isCorrect: false,
+        firstTry: isFirstTry
+      };
+
+      // Подсвечиваем правильный ответ
+      const container = document.getElementById('quiz-options-container');
+      const buttons = container.querySelectorAll('.option-btn');
+      
+      buttons.forEach(btn => {
+        const letter = btn.querySelector('.option-letter').textContent.trim();
+        btn.disabled = true;
+        
+        if (letter === q.correct_option) {
+          btn.classList.add('correct');
+          btn.querySelector('.option-status-icon').innerHTML = `
+            <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+          `;
+        }
+      });
+
+      // Блокируем кнопку "Не знаю"
+      document.getElementById('quiz-btn-dontknow').disabled = true;
+
+      // Объяснение
+      const expCard = document.getElementById('quiz-explanation-card');
+      const expText = document.getElementById('quiz-explanation-text');
+      if (q.explanation) {
+        expText.textContent = q.explanation;
+        expCard.style.display = 'block';
+      }
+
+      document.getElementById('quiz-btn-next').style.display = 'flex';
+    }
+
+    // Переход к следующему вопросу в сессии
+    function moveToNextQuestion() {
+      if (!activeSession) return;
+      activeSession.currentIndex += 1;
+      renderQuizQuestion();
+    }
+
+    // Переключение флага "Сложный вопрос" на лету
+    function toggleActiveQuestionHard() {
+      if (!activeSession) return;
+      const idx = activeSession.currentIndex;
+      const q = activeSession.questions[idx];
+      const qKey = q.questionKey;
+
+      let srs = srsData.questions[qKey];
+      if (!srs) {
+        srs = {
+          questionKey: qKey,
+          attempts: 0,
+          correct: 0,
+          wrong: 0,
+          streak: 0,
+          mastery: 0,
+          difficulty: 'new',
+          lastSeen: null,
+          nextReview: null,
+          markedHard: false
+        };
+      }
+
+      srs.markedHard = !srs.markedHard;
+      srsData.questions[qKey] = srs;
+      saveSrsData();
+
+      // Визуально меняем кнопку
+      const hardBtn = document.getElementById('quiz-btn-hard');
+      if (srs.markedHard) {
+        hardBtn.innerHTML = '★ Из сложных';
+        hardBtn.style.color = 'var(--warning)';
+        hardBtn.style.borderColor = 'var(--warning)';
+      } else {
+        hardBtn.innerHTML = '☆ В сложные';
+        hardBtn.style.color = 'var(--text-color)';
+        hardBtn.style.borderColor = 'var(--border-color)';
+      }
+    }
+
+    // Досрочное завершение теста пользователем
+    function abortQuizSession() {
+      if (confirm("Вы уверены, что хотите прервать тест? Текущий прогресс сессии не будет записан в общую историю.")) {
+        activeSession = null;
+        navigateToTab('home');
+      }
+    }
+
+    // ==========================================
+    // ЗАВЕРШЕНИЕ ТЕСТА И РЕЗУЛЬТАТЫ (RESULTS)
+    // ==========================================
+    function finishQuizSession() {
+      if (!activeSession) return;
+
+      const total = activeSession.originalLength;
+      const correct = activeSession.correctOnFirstTryCount;
+      const errors = activeSession.incorrectKeys.size;
+      const scorePercent = total > 0 ? Math.round((correct / total) * 100) : 0;
+
+      // Сохраняем попытку в глобальную историю
+      const historyItem = {
+        date: new Date().toISOString(),
+        mode: activeSession.mode,
+        sourceLabel: activeSession.sourceLabel,
+        total: total,
+        correctOnFirstTry: correct,
+        requeuedCount: activeSession.requeuedCount
+      };
+
+      if (!srsData.history) srsData.history = [];
+      srsData.history.push(historyItem);
+      saveSrsData();
+
+      // Заполнение экрана результатов
+      showScreen('results-screen');
+
+      // Анимация круга результатов
+      const resultCircle = document.getElementById('result-radial-fill');
+      const resultPercentText = document.getElementById('result-radial-percent');
+      
+      if (resultCircle) resultCircle.setAttribute('stroke-dasharray', `${scorePercent}, 100`);
+      if (resultPercentText) resultPercentText.textContent = `${scorePercent}%`;
+
+      // Статусный заголовок
+      const title = document.getElementById('result-grade-title');
+      const desc = document.getElementById('result-grade-desc');
+      if (scorePercent >= 90) {
+        title.textContent = "Превосходно! 🎉";
+        desc.textContent = "Вы показали отличный уровень подготовки к экзамену!";
+      } else if (scorePercent >= 70) {
+        title.textContent = "Хороший результат! 👍";
+        desc.textContent = "Большинство вопросов усвоено. Повторите ошибки для идеала.";
+      } else {
+        title.textContent = "Надо поднажать 📚";
+        desc.textContent = "До экзамена мало времени. Разберите ошибки прямо сейчас!";
+      }
+
+      // Числовые блоки
+      document.getElementById('result-stat-correct').textContent = correct;
+      document.getElementById('result-stat-errors').textContent = errors;
+      
+      // Строка повторенных
+      const requeuedWrapper = document.getElementById('result-requeued-stat-item');
+      if (activeSession.mode === 'normal') {
+        requeuedWrapper.style.display = 'none';
+      } else {
+        requeuedWrapper.style.display = 'flex';
+        document.getElementById('result-stat-requeued').textContent = activeSession.requeuedCount;
+      }
+
+      // Вывод разбора ошибок
+      const errorsListWrapper = document.getElementById('results-errors-container-wrapper');
+      const errorsListContainer = document.getElementById('results-errors-list-container');
+      const retryErrorsBtn = document.getElementById('result-btn-retry-errors');
+      
+      errorsListContainer.innerHTML = '';
+      
+      if (errors > 0) {
+        errorsListWrapper.style.display = 'block';
+        retryErrorsBtn.style.display = 'block';
+
+        // Итерируемся по истории логов сессии и выбираем те, в которых были ошибки
+        Object.keys(activeSession.sessionAnswers).forEach(key => {
+          const ans = activeSession.sessionAnswers[key];
+          if (!ans.isCorrect) {
+            const errItem = document.createElement('div');
+            errItem.className = 'error-review-item';
+            errItem.innerHTML = `
+              <div class="error-review-q">${ans.questionText}</div>
+              <div class="error-review-answers">
+                <div class="err-user-ans">Ваш выбор: ${ans.userSelection ? `${ans.userSelection}) ${ans.options[ans.userSelection]}` : 'Не знаю'}</div>
+                <div class="err-corr-ans">Правильно: ${ans.correctOption}) ${ans.options[ans.correctOption]}</div>
+              </div>
+              <div class="error-review-exp"><strong>Объяснение:</strong> ${ans.explanation}</div>
+            `;
+            errorsListContainer.appendChild(errItem);
+          }
+        });
+      } else {
+        errorsListWrapper.style.display = 'none';
+        retryErrorsBtn.style.display = 'none';
+      }
+
+      // Оставляем сессию в памяти для возможности повторения ошибок
+    }
+
+    // Запуск мини-теста по ошибкам
+    function retryFailedQuizQuestions() {
+      if (!activeSession) return;
+      
+      const failedKeys = Array.from(activeSession.incorrectKeys);
+      if (failedKeys.length === 0) return;
+
+      // Извлекаем полные объекты вопросов из БД по ключам
+      const failedQuestions = [];
+      
+      failedKeys.forEach(key => {
+        const parts = key.split('::');
+        const file = parts[0];
+        const id = parseInt(parts[1], 10);
+        
+        const list = questionsDb[file] || [];
+        const found = list.find(q => q.id === id);
+        if (found) {
+          failedQuestions.push({
+            ...found,
+            filePath: file,
+            questionKey: key
+          });
+        }
+      });
+
+      if (failedQuestions.length === 0) {
+        alert("Не удалось загрузить вопросы ошибок для повторного теста.");
+        return;
+      }
+
+      // Новая сессия с типом 'errors'
+      activeSession = {
+        questions: failedQuestions.sort(() => Math.random() - 0.5),
+        originalLength: failedQuestions.length,
+        currentIndex: 0,
+        correctOnFirstTryCount: 0,
+        requeuedCount: 0,
+        incorrectKeys: new Set(),
+        sessionAnswers: {},
+        mode: 'study', // Повторяем с обучением
+        source: 'errors',
+        sourceLabel: 'ошибки сессии',
+        startTime: new Date()
+      };
+
+      showScreen('quiz-screen');
+      document.getElementById('quiz-badge-mode').textContent = '⚠️ Работа над ошибками';
+      renderQuizQuestion();
+    }
+
+    // ==========================================
+    // ЭКСПОРТ И ИМПОРТ ДАННЫХ
+    // ==========================================
+    function exportUserProgress() {
+      const dataStr = localStorage.getItem('physiology_srs_progress');
+      if (!dataStr) {
+        alert("Статистика обучения пуста. Нечего экспортировать!");
+        return;
+      }
+      
+      const blob = new Blob([dataStr], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `physioprep_progress_${new Date().toISOString().split('T')[0]}.json`;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+    }
+
+    function importUserProgress(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        try {
+          const contents = e.target.result;
+          const parsed = JSON.parse(contents);
+
+          // Валидация структуры
+          if (!parsed || typeof parsed !== 'object' || !parsed.questions) {
+            throw new Error("Файл не содержит корректную базу вопросов SRS!");
+          }
+
+          localStorage.setItem('physiology_srs_progress', JSON.stringify(parsed));
+          alert("Данные вашего прогресса успешно импортированы!");
+          
+          loadSrsData();
+          refreshAllScreens();
+          navigateToTab('home');
+        } catch (error) {
+          alert(`Не удалось импортировать файл: ${error.message}`);
+        }
+      };
+      reader.readAsText(file);
+      // Сбрасываем инпут
+      event.target.value = '';
+    }
+
+    // Сброс прогресса
+    function showResetProgressModal() {
+      document.getElementById('reset-confirm-modal').style.display = 'flex';
+    }
+
+    function closeResetProgressModal() {
+      document.getElementById('reset-confirm-modal').style.display = 'none';
+    }
+
+    function confirmResetProgress() {
+      localStorage.removeItem('physiology_srs_progress');
+      
+      // Инициализируем пустое состояние
+      srsData = {
+        questions: {},
+        streak: { count: 0, lastActiveDate: null },
+        history: [],
+        examDate: null
+      };
+      
+      initExamDate();
+      saveSrsData();
+      refreshAllScreens();
+      
+      closeResetProgressModal();
+      alert("Вся история обучения и прогресс стерты.");
+      navigateToTab('home');
+    }
+  </script>
+</body>
+</html>
